@@ -22,6 +22,7 @@ import {
   categoryHint,
   economicsHint,
 } from '../lib/pricing'
+import { REAL_PEOPLE_CATALOG, PLATFORM_LABEL, packsForPlatform, CATALOG_COMPARE, type Platform } from '../lib/catalog'
 import type { Campaign, Package } from '../lib/types'
 import EmptyState from '../components/EmptyState'
 import { useToast } from '../contexts/ToastContext'
@@ -301,6 +302,7 @@ export default function Promote() {
   const [packageId, setPackageId] = useState('')
   const [refCategory, setRefCategory] = useState<RefCategory>('regular')
   const [referralCount, setReferralCount] = useState(20)
+  const [platformFilter, setPlatformFilter] = useState<Platform | 'all'>('all')
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [description, setDescription] = useState('')
@@ -760,41 +762,68 @@ export default function Promote() {
           <h5 className="fw-bold">Create ad</h5>
           <p className="small text-muted mb-3">Setup → pay → review → live on Earn</p>
           <Form onSubmit={create}>
-            {/* 1 · What counts as a referral */}
+            <Alert variant="light" className="border small mb-3">
+              <strong>Real people (this platform)</strong> — {CATALOG_COMPARE.us}
+              <br />
+              <span className="text-muted">Growth tab = Owlet supplier ({CATALOG_COMPARE.owlet}). Not the same inventory.</span>
+            </Alert>
+
+            {/* 1 · Platform */}
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">1. Result type (like ad objective)</Form.Label>
-              <div className="d-flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={refCategory === 'regular' ? 'primary' : 'outline-primary'}
-                  onClick={() => { setRefCategory('regular'); setReferralCount(20) }}
-                >
-                  Signup only
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={refCategory === 'gambling' ? 'primary' : 'outline-primary'}
-                  onClick={() => { setRefCategory('gambling'); setReferralCount(20) }}
-                >
-                  Signup + deposit
-                </Button>
+              <Form.Label className="fw-semibold">1. Platform</Form.Label>
+              <div className="d-flex flex-wrap gap-1">
+                <Button type="button" size="sm" variant={platformFilter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setPlatformFilter('all')}>All</Button>
+                {(['web', 'instagram', 'tiktok', 'telegram', 'whatsapp', 'app'] as Platform[]).map((pl) => (
+                  <Button key={pl} type="button" size="sm" variant={platformFilter === pl ? 'primary' : 'outline-secondary'} onClick={() => setPlatformFilter(pl)}>
+                    {PLATFORM_LABEL[pl]}
+                  </Button>
+                ))}
               </div>
-              <Form.Text className="text-muted d-block mt-1">{categoryHint(refCategory)}</Form.Text>
             </Form.Group>
 
-            {/* 2 · Package grid — price at a glance */}
+            {/* 2 · Catalog packages */}
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">2. Budget size (results)</Form.Label>
+              <Form.Label className="fw-semibold">2. Service package (₦)</Form.Label>
+              <div className="package-picker-grid mb-2">
+                {packsForPlatform(platformFilter).map((pack) => {
+                  return (
+                    <button
+                      type="button"
+                      key={pack.name}
+                      className={`pkg-tile ${referralCount === pack.quantity && refCategory === pack.category ? 'pkg-tile-active' : ''}`}
+                      onClick={() => {
+                        setRefCategory(pack.category)
+                        setReferralCount(pack.quantity)
+                        setTitle(pack.name)
+                        if (!description.trim()) setDescription(pack.blurb)
+                      }}
+                    >
+                      <div className="pkg-tile-refs">{pack.quantity}</div>
+                      <div className="pkg-tile-label">{pack.unit}</div>
+                      <div className="pkg-tile-price">{formatMoney(pack.priceNgn)}</div>
+                      <div className="pkg-tile-unit">{PLATFORM_LABEL[pack.platform]} · {pack.service_kind.replace('_', ' ')}</div>
+                    </button>
+                  )
+                })}
+              </div>
+              <Form.Text className="text-muted">Or classic CPA sizes below</Form.Text>
               <PackagePicker
                 category={refCategory}
                 packages={refCategory === 'regular' ? REGULAR_PACKAGES : INVESTMENT_PACKAGES}
                 selectedRefs={referralCount}
                 onSelect={setReferralCount}
                 freeUsed={freeUsed}
-                showFree={refCategory === 'regular'}
+                showFree={refCategory === 'regular' && (platformFilter === 'all' || platformFilter === 'web')}
               />
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label className="fw-semibold">Result type</Form.Label>
+              <div className="d-flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant={refCategory === 'regular' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('regular'); setReferralCount(20) }}>Signup / social task</Button>
+                <Button type="button" size="sm" variant={refCategory === 'gambling' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('gambling'); setReferralCount(20) }}>Signup + deposit</Button>
+              </div>
+              <Form.Text className="text-muted d-block mt-1">{categoryHint(refCategory)}</Form.Text>
             </Form.Group>
 
             {/* Glance summary */}

@@ -20,6 +20,11 @@ export type Profile = {
 }
 
 export type Package = {
+  platform?: string
+  service_kind?: string
+  unit_label?: string
+  description?: string | null
+
   id: string
   name: string
   category: 'regular' | 'gambling'

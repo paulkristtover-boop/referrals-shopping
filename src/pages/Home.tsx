@@ -4,6 +4,7 @@ import Logo from '../components/Logo'
 import { useAuth } from '../contexts/AuthContext'
 import { BRAND, BRAND_TAGLINE, BRAND_SUB, BRAND_AI, TG, IG, IG_HANDLE, CURRENCY_NOTE } from '../lib/brand'
 import { formatMoney } from '../lib/money'
+import { REAL_PEOPLE_CATALOG, PLATFORM_LABEL } from '../lib/catalog'
 import { REGULAR_PACKAGES, INVESTMENT_PACKAGES, FREE_STARTER_REFS, perReferralNgn } from '../lib/pricing'
 import { FloatBlobs, Reveal, Stagger } from '../components/Animated'
 
@@ -160,7 +161,7 @@ export default function Home() {
         <h2 className="text-center fw-bold mb-1">{BRAND} ad budgets</h2>
         <p className="text-center text-muted small mb-3">For sites, channels, bots, and groups</p>
       </Reveal>
-      <p className="text-center text-muted mb-4">Start from ₦1,500 — pay per result, like Facebook or Google ads</p>
+      <p className="text-center text-muted mb-4">Real-people packages by platform · pay per result · proofs on Earn</p>
 
       <h3 className="h6 text-uppercase text-muted fw-bold mb-3">Regular — signup only</h3>
       <Row className="g-3 mb-4">
