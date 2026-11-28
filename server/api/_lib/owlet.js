@@ -1,4 +1,3 @@
-/** Owlet / Perfect Panel v2 client — https://theowlet.com/api/v2 */
 const OWLET_URL = (process.env.OWLET_API_URL || 'https://theowlet.com/api/v2').replace(/\/$/, '')
 
 export function owletKey() {
@@ -11,9 +10,21 @@ export function owletConfigured() {
   return Boolean((process.env.OWLET_API_KEY || '').trim())
 }
 
-/**
- * @param {Record<string, string | number | undefined>} params
- */
+export function markupPercent() {
+  const n = Number(process.env.OWLET_MARKUP_PERCENT || 40)
+  return Number.isFinite(n) && n >= 0 ? n : 40
+}
+
+/** Apply markup to Owlet rate (often per 1000) → sell price NGN for quantity */
+export function sellPriceNgn(rate, quantity, markupPct = markupPercent()) {
+  const r = Number(rate)
+  const q = Number(quantity)
+  if (!Number.isFinite(r) || !Number.isFinite(q) || q <= 0) return 0
+  // rate is typically cost per 1000 units
+  const cost = (r * q) / 1000
+  return Math.ceil(cost * (1 + markupPct / 100))
+}
+
 export async function owletRequest(params) {
   const body = new URLSearchParams()
   body.set('key', owletKey())

@@ -288,6 +288,9 @@ export default function Account() {
               <div className="small text-muted mt-1">Withdraw to Nigerian bank or crypto from here.</div>
             </div>
             <div className="d-flex flex-wrap gap-2">
+              <Button as={Link} to="/growth" variant="outline-success" size="sm">
+                Growth
+              </Button>
               <Button as={Link} to="/bills" variant="success" size="sm">
                 Airtime & bills
               </Button>
@@ -502,6 +505,13 @@ export default function Account() {
                 <span>
                   <i className="bi bi-people me-2 text-primary" />
                   Invite friends
+                </span>
+                <i className="bi bi-chevron-right text-muted" />
+              </ListGroup.Item>
+              <ListGroup.Item action as={Link} to="/growth" className="d-flex justify-content-between align-items-center">
+                <span>
+                  <i className="bi bi-graph-up-arrow me-2 text-primary" />
+                  Growth · social / SABI
                 </span>
                 <i className="bi bi-chevron-right text-muted" />
               </ListGroup.Item>
