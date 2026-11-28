@@ -735,7 +735,7 @@ export default function Promote() {
     <>
       <PageHeader title="My Ads" lead="Small ₦ budgets · track delivery" />
       <p className="text-muted mb-3">
-        Buy referral volume for sites, channels, bots, or groups. Live on Earn after pay + admin approval.
+        Real people only — link signups, deposits, follows, joins. Live on Earn after pay + approval.
         <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ (Flutterwave default). Crypto optional.
         Confirm earner proofs under <strong>Proofs</strong>. Prices are ₦ as shown. <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a>.
       </p>
@@ -763,9 +763,9 @@ export default function Promote() {
           <p className="small text-muted mb-3">Setup → pay → review → live on Earn</p>
           <Form onSubmit={create}>
             <Alert variant="light" className="border small mb-3">
-              <strong>Real people (this platform)</strong> — {CATALOG_COMPARE.us}
+              <strong>Real people</strong> — {CATALOG_COMPARE.real}
               <br />
-              <span className="text-muted">Growth tab = Owlet supplier ({CATALOG_COMPARE.owlet}). Not the same inventory.</span>
+              <span className="text-muted"><strong>Supplier / non-real</strong> — use Growth tab. Not the same inventory.</span>
             </Alert>
 
             {/* 1 · Platform */}
@@ -783,7 +783,7 @@ export default function Promote() {
 
             {/* 2 · Catalog packages */}
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">2. Service package (₦)</Form.Label>
+              <Form.Label className="fw-semibold">2. Real-people package (₦)</Form.Label>
               <div className="package-picker-grid mb-2">
                 {packsForPlatform(platformFilter).map((pack) => {
                   return (
@@ -801,12 +801,15 @@ export default function Promote() {
                       <div className="pkg-tile-refs">{pack.quantity}</div>
                       <div className="pkg-tile-label">{pack.unit}</div>
                       <div className="pkg-tile-price">{formatMoney(pack.priceNgn)}</div>
-                      <div className="pkg-tile-unit">{PLATFORM_LABEL[pack.platform]} · {pack.service_kind.replace('_', ' ')}</div>
+                      <div className="pkg-tile-unit">
+                        <span className="badge text-bg-success me-1">Real</span>
+                        {PLATFORM_LABEL[pack.platform]} · {pack.unit}
+                      </div>
                     </button>
                   )
                 })}
               </div>
-              <Form.Text className="text-muted">Or classic CPA sizes below</Form.Text>
+              <Form.Text className="text-muted">Or classic link sizes below</Form.Text>
               <PackagePicker
                 category={refCategory}
                 packages={refCategory === 'regular' ? REGULAR_PACKAGES : INVESTMENT_PACKAGES}
@@ -820,8 +823,8 @@ export default function Promote() {
             <Form.Group className="mb-3">
               <Form.Label className="fw-semibold">Result type</Form.Label>
               <div className="d-flex flex-wrap gap-2">
-                <Button type="button" size="sm" variant={refCategory === 'regular' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('regular'); setReferralCount(20) }}>Signup / social task</Button>
-                <Button type="button" size="sm" variant={refCategory === 'gambling' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('gambling'); setReferralCount(20) }}>Signup + deposit</Button>
+                <Button type="button" size="sm" variant={refCategory === 'regular' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('regular'); setReferralCount(20) }}>Real · signup or social</Button>
+                <Button type="button" size="sm" variant={refCategory === 'gambling' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('gambling'); setReferralCount(20) }}>Real · signup + deposit</Button>
               </div>
               <Form.Text className="text-muted d-block mt-1">{categoryHint(refCategory)}</Form.Text>
             </Form.Group>
@@ -829,7 +832,7 @@ export default function Promote() {
             {/* Glance summary */}
             <div className="order-glance" role="status">
               <div className="order-glance-item">
-                <span>Referrals</span>
+                <span>Results</span>
                 <strong>{referralCount.toLocaleString()}</strong>
               </div>
               <div className="order-glance-item">
@@ -837,7 +840,7 @@ export default function Promote() {
                 <strong className="text-primary">{isFree ? 'FREE' : formatMoney(effectivePrice)}</strong>
               </div>
               <div className="order-glance-item">
-                <span>Per referral</span>
+                <span>Per result</span>
                 <strong>
                   {isFree || !referralCount
                     ? '—'

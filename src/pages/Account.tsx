@@ -293,7 +293,7 @@ export default function Account() {
           <Link to="/promote" className="account-hub">
             <i className="bi bi-megaphone" />
             <span>My Ads</span>
-            <small>Buy referrals</small>
+            <small>Real people</small>
           </Link>
           <Link to="/earn" className="account-hub">
             <i className="bi bi-cash-coin" />
@@ -321,7 +321,7 @@ export default function Account() {
           <Link to="/growth" className="account-hub">
             <i className="bi bi-graph-up-arrow" />
             <span>Growth</span>
-            <small>Social · SABI</small>
+            <small>Supplier / non-real</small>
           </Link>
           <Link to="/wallet" className="account-hub">
             <i className="bi bi-bank" />

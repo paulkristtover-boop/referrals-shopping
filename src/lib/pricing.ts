@@ -58,13 +58,13 @@ export function perReferralNgn(priceNgn: number, referrals: number): number {
 }
 
 export function categoryLabel(category: RefCategory): string {
-  return category === 'gambling' ? 'Deposit ads' : 'Signup ads'
+  return category === 'gambling' ? 'Real · deposits' : 'Real · signups / social'
 }
 
 export function categoryHint(category: RefCategory): string {
   return category === 'gambling'
-    ? 'Counts when someone signs up and deposits on your offer'
-    : 'Counts when someone signs up with your link (no deposit required)'
+    ? 'Real people complete signup + deposit · proof required'
+    : 'Real people complete signup or social action · proof required'
 }
 
 export function nameForReferrals(referrals: number, category: RefCategory): string {
@@ -93,7 +93,7 @@ export function isFreeStarter(referrals: number, category: RefCategory) {
 
 export function orderSummaryLine(referrals: number, priceNgn: number, category: RefCategory): string {
   const per = perReferralNgn(priceNgn, referrals)
-  const kind = category === 'gambling' ? 'deposit' : 'signup'
+  const kind = category === 'gambling' ? 'deposits' : 'results'
   if (priceNgn <= 0) return `Free trial · ${referrals} ${kind} results · once per account`
   return `${nameForReferrals(referrals, category)} · ${referrals} ${kind} · ₦${priceNgn.toLocaleString('en-NG')} (~₦${per}/result)`
 }

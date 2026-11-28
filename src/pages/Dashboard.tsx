@@ -205,13 +205,13 @@ export default function Dashboard() {
       </section>
 
       <section className="ia-section mb-4">
-        <h2 className="ia-section-title">Buy results</h2>
+        <h2 className="ia-section-title">Buy delivery</h2>
         <div className="account-hub-grid">
           <Link to="/promote" className="account-hub">
-            <i className="bi bi-megaphone" /><span>My Ads</span><small>Real people · CPA</small>
+            <i className="bi bi-megaphone" /><span>My Ads</span><small>Real people</small>
           </Link>
           <Link to="/growth" className="account-hub">
-            <i className="bi bi-graph-up-arrow" /><span>Growth</span><small>Supplier · Owlet</small>
+            <i className="bi bi-graph-up-arrow" /><span>Growth</span><small>Supplier / non-real</small>
           </Link>
         </div>
       </section>

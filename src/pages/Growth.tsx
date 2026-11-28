@@ -170,7 +170,7 @@ export default function Growth() {
 
   return (
     <div className="page-enter">
-      <PageHeader title="Growth" lead="Social & SABI via supplier · paid from wallet · your ₦ price includes margin." />
+      <PageHeader title="Growth · supplier" lead="Supplier / non-real growth (Owlet) · not Earn users · paid from wallet." />
 
       <div className="stat-card mb-3">
         <div className="text-muted small">Wallet</div>
