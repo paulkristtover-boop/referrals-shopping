@@ -19,6 +19,7 @@ import Wallet from './pages/Wallet'
 import Invite from './pages/Invite'
 import Security from './pages/Security'
 import Account from './pages/Account'
+import Bills from './pages/Bills'
 import PosterProofs from './pages/PosterProofs'
 import History from './pages/History'
 import Receipts from './pages/Receipts'
@@ -113,6 +114,16 @@ export default function App() {
             <Private>
               <UserOnly>
                 <Wallet />
+              </UserOnly>
+            </Private>
+          }
+        />
+        <Route
+          path="bills"
+          element={
+            <Private>
+              <UserOnly>
+                <Bills />
               </UserOnly>
             </Private>
           }
