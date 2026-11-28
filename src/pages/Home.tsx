@@ -110,7 +110,7 @@ export default function Home() {
       </div>
 
       <p className="legal-note text-center small text-muted mb-3 px-2">
-        Transparent ₦ pricing · Daily Promote + Earn ops · Not a conference product · No guaranteed investment returns ·{' '}
+        Transparent ₦ pricing · Daily Promote + Earn ops · Not a conference product · No investment products · No guaranteed returns · Not a lender ·{' '}
         <Link to="/legal">Legal</Link>
       </p>
       <div className="ng-strip">

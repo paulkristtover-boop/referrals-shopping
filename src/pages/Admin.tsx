@@ -548,7 +548,7 @@ export default function Admin() {
           <div className="stat-card h-100">
             <div className="text-muted small">Ad volume (₦)</div>
             <div className="stat-value">{formatMoney(paidAdVolume)}</div>
-            <span className="small text-muted">Paid / approved budgets</span>
+            <span className="small text-muted">Real paid budgets — not debt/refi</span>
           </div>
         </Col>
         <Col xs={6} md={3}>
@@ -701,6 +701,9 @@ export default function Admin() {
             <Card className="rs-card rs-card-static mb-3">
               <Card.Body>
                 <h5 className="fw-bold mb-1">Marketplace pulse</h5>
+                <p className="small text-muted mb-2">
+                  Cash ops only: paid ad budgets and delivery. Refinancing or new loans are not revenue — do not treat paper debt moves as growth.
+                </p>
                 <ul className="small mb-0">
                   <li>Live ads: <strong>{activeAds}</strong></li>
                   <li>Delivery: <strong>{deliveredRefs.toLocaleString()}</strong> / <strong>{orderedRefs.toLocaleString()}</strong> ({deliveryRate}%)</li>

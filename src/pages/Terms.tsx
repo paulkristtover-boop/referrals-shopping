@@ -53,7 +53,7 @@ export default function Terms() {
             </li>
           </ul>
           <p className="small text-muted mt-2 mb-0">
-            You are solely responsible for the legality of your landing pages, apps, investment products, or gambling offers in
+            This platform is a referral marketplace only — not a bank, lender, or investment scheme. You are solely responsible for the legality of your landing pages, apps, investment products, or gambling offers in
             every country you target. We do not endorse illegal schemes.
           </p>
         </Card.Body>
