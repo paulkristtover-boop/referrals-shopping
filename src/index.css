@@ -2931,3 +2931,87 @@ body {
 .admin-nav .text-uppercase { letter-spacing: 0.04em; font-size: 0.65rem; }
 .admin-shell .badge { font-weight: 600; }
 
+
+
+/* Admin Accounts */
+.accounts-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+}
+.accounts-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .accounts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .accounts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.account-card {
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius);
+  padding: 0.85rem;
+  background: var(--rs-surface);
+  box-shadow: var(--rs-shadow);
+}
+.account-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+.account-card-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+}
+.account-card-meta span {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.account-card-meta code {
+  font-size: 0.75rem;
+}
+.account-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.admin-details {
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius-sm);
+  padding: 0.75rem 0.9rem;
+  background: color-mix(in srgb, var(--bs-body-bg) 92%, var(--rs-primary));
+}
+.admin-details summary {
+  cursor: pointer;
+}
+.account-detail-hero {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rs-border);
+}
+.account-kpi {
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius-sm);
+  padding: 0.55rem;
+  text-align: center;
+}
+.account-kpi span {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+.account-kpi strong {
+  font-size: 1.15rem;
+}

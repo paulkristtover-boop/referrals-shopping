@@ -929,246 +929,186 @@ export default function Admin() {
 
           {tab === 'users' && (
             <>
-            <p className="small text-muted mb-2">Support & roles</p>
-            <Alert variant="light" className="border small mb-3">
-              <strong>Admin invites are unique UUIDs (one-time).</strong> Generate a token, then promote a user with it.
-              Direct “make admin” without a token is blocked after you run <code>invites_admin.sql</code>.
-            </Alert>
-            <div className="d-flex flex-wrap gap-2 align-items-end mb-3">
-              <Form.Group className="mb-0" style={{ minWidth: 260, flex: 1 }}>
-                <Form.Label className="small mb-0">Find account by Account ID</Form.Label>
-                <Form.Control
-                  size="sm"
-                  value={uuidSearch}
-                  onChange={(e) => setUuidSearch(e.target.value.trim())}
-                  placeholder="RS-10042 or email"
-                  className="font-monospace"
-                />
-              </Form.Group>
-              <Button size="sm" variant="primary" onClick={() => void findByUuid()}>
-                Open account
-              </Button>
-              <Button size="sm" variant="dark" onClick={() => void createAdminInvite()}>
-                Generate admin UUID
-              </Button>
-              <Form.Group className="mb-0" style={{ minWidth: 280, flex: 1 }}>
-                <Form.Label className="small mb-0">Admin invite UUID</Form.Label>
-                <Form.Control
-                  size="sm"
-                  value={adminToken}
-                  onChange={(e) => setAdminToken(e.target.value.trim())}
-                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  className="font-monospace"
-                />
-              </Form.Group>
-              {lastAdminToken && (
-                <Button
-                  size="sm"
-                  variant="outline-secondary"
-                  onClick={() => void navigator.clipboard.writeText(lastAdminToken)}
-                >
-                  Copy last UUID
-                </Button>
-              )}
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 className="h5 fw-bold mb-0">Accounts</h2>
+                <p className="small text-muted mb-0">{filteredUsers.length} customers</p>
+              </div>
             </div>
-            {promoteUserId && (
-              <Alert variant="info" className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span className="small">Promote user <code>{promoteUserId.slice(0, 8)}…</code> with the UUID above?</span>
-                <span>
-                  <Button size="sm" variant="dark" className="me-1" onClick={() => void promoteWithToken(promoteUserId)}>
-                    Confirm promote
-                  </Button>
-                  <Button size="sm" variant="outline-secondary" onClick={() => setPromoteUserId(null)}>
-                    Cancel
-                  </Button>
-                </span>
-              </Alert>
-            )}
+
+            <div className="accounts-search mb-3">
+              <Form.Control
+                value={uuidSearch}
+                onChange={(e) => setUuidSearch(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') void findByUuid() }}
+                placeholder="Search RS-ID, email…"
+                className="font-monospace"
+              />
+              <Button variant="primary" onClick={() => void findByUuid()}>Open</Button>
+            </div>
+
             <ListFilters
               search={search}
               onSearch={setSearch}
-              placeholder="Email, name, or RS-10042…"
+              placeholder="Filter list…"
               status={status}
               onStatus={setStatus}
-              statusOptions={[
-                { value: 'all', label: 'All users' },
-              ]}
+              statusOptions={[{ value: 'all', label: 'All' }]}
               pageSize={pageSize}
               onPageSize={setPageSize}
             />
-            <p className="small text-muted mb-2">Customer accounts only — admin accounts are hidden from this list.</p>
-            <Table size="sm" responsive hover>
-              <thead>
-                <tr><th>Email</th><th>Name</th><th>Account ID</th><th>Balance</th><th>Role</th><th></th></tr>
-              </thead>
-              <tbody>
-                {userPage.slice.map((u) => (
-                  <tr key={String(u.id)}>
-                    <td className="small">{String(u.email || '')}</td>
-                    <td>{String(u.full_name || '—')}</td>
-                    <td className="small">
-                      <code className="user-select-all fw-semibold">{String(u.account_id || '—')}</code>
-                      {u.account_id ? (
-                        <Button
-                          size="sm"
-                          variant="link"
-                          className="p-0 ms-1"
-                          onClick={() => void navigator.clipboard.writeText(String(u.account_id))}
-                        >
-                          Copy
-                        </Button>
-                      ) : null}
-                    </td>
-                    <td>{formatMoney(u.balance || 0)}</td>
-                    <td><Badge bg={u.role === 'admin' ? 'dark' : 'secondary'}>{String(u.role)}</Badge></td>
-                    <td className="text-nowrap">
-                      <Button size="sm" variant="outline-primary" className="me-1" onClick={() => void openUserAccount(String(u.id))}>
-                        View
-                      </Button>
-                      {u.role !== 'admin' ? (
-                        <Button size="sm" variant="outline-dark" onClick={() => void setRole(String(u.id), 'admin')}>
-                          Promote
-                        </Button>
-                      ) : (
-                        <Button size="sm" variant="outline-secondary" onClick={() => void setRole(String(u.id), 'user')}>
-                          Demote
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-            <ListPagination page={userPage.page} totalPages={userPage.totalPages} total={userPage.total} onPage={setPage} />
 
-            <Modal show={!!selectedUserId} onHide={() => setSelectedUserId(null)} size="lg" scrollable>
+            <div className="accounts-grid mb-3">
+              {userPage.slice.map((u) => (
+                <div key={String(u.id)} className="account-card">
+                  <div className="account-card-top">
+                    <div className="min-w-0">
+                      <div className="fw-semibold text-truncate">{String(u.full_name || u.email || 'User')}</div>
+                      <div className="small text-muted text-truncate">{String(u.email || '')}</div>
+                    </div>
+                    <Badge bg="secondary">{String(u.role || 'user')}</Badge>
+                  </div>
+                  <div className="account-card-meta">
+                    <div>
+                      <span className="text-muted">ID</span>
+                      <code className="user-select-all">{String(u.account_id || '—')}</code>
+                    </div>
+                    <div>
+                      <span className="text-muted">Balance</span>
+                      <strong>{formatMoney(u.balance || 0)}</strong>
+                    </div>
+                  </div>
+                  <div className="account-card-actions">
+                    <Button size="sm" variant="primary" onClick={() => void openUserAccount(String(u.id))}>
+                      View
+                    </Button>
+                    {u.account_id ? (
+                      <Button size="sm" variant="outline-secondary" onClick={() => void navigator.clipboard.writeText(String(u.account_id))}>
+                        Copy ID
+                      </Button>
+                    ) : null}
+                    {u.role !== 'admin' ? (
+                      <Button size="sm" variant="outline-dark" onClick={() => void setRole(String(u.id), 'admin')}>
+                        Promote
+                      </Button>
+                    ) : (
+                      <Button size="sm" variant="outline-secondary" onClick={() => void setRole(String(u.id), 'user')}>
+                        Demote
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {userPage.slice.length === 0 && (
+                <p className="small text-muted mb-0">No accounts match.</p>
+              )}
+            </div>
+            <ListPagination page={page} pageCount={userPage.pageCount} onPage={setPage} />
+
+            <details className="admin-details mt-3">
+              <summary className="fw-semibold">Admin invites</summary>
+              <p className="small text-muted mt-2 mb-2">One-time UUID. Generate, paste, then Promote on a user.</p>
+              <div className="d-flex flex-wrap gap-2 align-items-end">
+                <Button size="sm" variant="dark" onClick={() => void createAdminInvite()}>Generate UUID</Button>
+                <Form.Control
+                  size="sm"
+                  style={{ maxWidth: 320 }}
+                  value={adminToken}
+                  onChange={(e) => setAdminToken(e.target.value.trim())}
+                  placeholder="Invite UUID"
+                  className="font-monospace"
+                />
+                {lastAdminToken && (
+                  <Button size="sm" variant="outline-secondary" onClick={() => void navigator.clipboard.writeText(lastAdminToken)}>
+                    Copy last
+                  </Button>
+                )}
+              </div>
+              {promoteUserId && (
+                <Alert variant="info" className="mt-2 mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <span className="small">Promote <code>{promoteUserId.slice(0, 8)}…</code>?</span>
+                  <span>
+                    <Button size="sm" variant="dark" className="me-1" onClick={() => void promoteWithToken(promoteUserId)}>Confirm</Button>
+                    <Button size="sm" variant="outline-secondary" onClick={() => setPromoteUserId(null)}>Cancel</Button>
+                  </span>
+                </Alert>
+              )}
+            </details>
+
+            <Modal show={!!selectedUserId} onHide={() => setSelectedUserId(null)} size="lg" centered scrollable>
               <Modal.Header closeButton>
-                <Modal.Title>User account</Modal.Title>
+                <Modal.Title className="h5 mb-0">Account</Modal.Title>
               </Modal.Header>
               <Modal.Body>
-                {userLogLoading && <div className="text-center py-4"><Spinner /></div>}
+                {userLogLoading && <div className="text-center py-4"><Spinner animation="border" size="sm" /></div>}
                 {!userLogLoading && userDetail && (
                   <>
-                    <div className="mb-3">
-                      <div className="text-muted small">Account ID</div>
-                      <code className="user-select-all fs-5 fw-bold">{String(userDetail.account_id || '—')}</code>
-                      {userDetail.account_id ? (
-                        <Button size="sm" variant="link" onClick={() => void navigator.clipboard.writeText(String(userDetail.account_id))}>Copy</Button>
-                      ) : null}
-                      <div className="text-muted small mt-2">Internal UUID (system only)</div>
-                      <code className="user-select-all small text-muted">{String(userDetail.id)}</code>
+                    <div className="account-detail-hero mb-3">
+                      <div className="fw-bold text-truncate">{String(userDetail.full_name || userDetail.email || 'User')}</div>
+                      <div className="small text-muted text-truncate">{String(userDetail.email || '')}</div>
+                      <div className="d-flex flex-wrap gap-2 align-items-center mt-2">
+                        <code className="user-select-all fw-semibold">{String(userDetail.account_id || '—')}</code>
+                        {userDetail.account_id ? (
+                          <Button size="sm" variant="link" className="p-0" onClick={() => void navigator.clipboard.writeText(String(userDetail.account_id))}>Copy</Button>
+                        ) : null}
+                        <Badge bg="secondary">{String(userDetail.role || 'user')}</Badge>
+                        <strong className="ms-auto">{formatMoney(userDetail.balance || 0)}</strong>
+                      </div>
                     </div>
-                    <Row className="g-2 mb-3 small">
-                      <Col md={6}><strong>Email:</strong> {String(userDetail.email || '—')}</Col>
-                      <Col md={6}><strong>Name:</strong> {String(userDetail.full_name || '—')}</Col>
-                      <Col md={6}>
-                        <Button
-                          size="sm"
-                          variant="outline-primary"
-                          onClick={async () => {
-                            const { error } = await supabase.rpc('admin_verify_display_name', { p_user_id: String(userDetail.id) })
-                            if (error) setErr(error.message + ' — run name_lock.sql')
-                            else {
-                              flash('Name verified — user can change it once')
-                              setUserDetail({ ...userDetail, name_verified: true })
-                            }
-                          }}
-                        >
-                          Verify name (unlock one change)
-                        </Button>
-                      </Col>
-                      <Col md={6}><strong>Role:</strong> {String(userDetail.role || 'user')}</Col>
-                      <Col md={6}><strong>Balance:</strong> {formatMoney(userDetail.balance || 0)}</Col>
-                      <Col md={6}><strong>Invite code:</strong> <code>{String(userDetail.invite_code || '—')}</code></Col>
-                      <Col md={6}><strong>Free starter:</strong> {userDetail.free_starter_used_at ? 'Used' : 'Available'}</Col>
-                      <Col md={6}><strong>Joined:</strong> {userDetail.created_at ? new Date(String(userDetail.created_at)).toLocaleString() : '—'}</Col>
-                      <Col md={6}><strong>Last seen:</strong> {userDetail.last_seen_at ? new Date(String(userDetail.last_seen_at)).toLocaleString() : '—'}</Col>
+                    <Row className="g-2 mb-3">
+                      <Col xs={6} md={3}><div className="account-kpi"><span>Ads</span><strong>{userLogs.campaigns.length}</strong></div></Col>
+                      <Col xs={6} md={3}><div className="account-kpi"><span>Proofs</span><strong>{userLogs.submissions.length}</strong></div></Col>
+                      <Col xs={6} md={3}><div className="account-kpi"><span>Payments</span><strong>{userLogs.payments.length}</strong></div></Col>
+                      <Col xs={6} md={3}><div className="account-kpi"><span>Payouts</span><strong>{userLogs.withdrawals.length}</strong></div></Col>
                     </Row>
+                    {userDetail.display_name && (
+                      <p className="small mb-2">Display: <strong>{String(userDetail.display_name)}</strong>
+                        <Button size="sm" variant="outline-success" className="ms-2" onClick={async () => {
+                          const { error } = await supabase.rpc('admin_verify_display_name', { p_user_id: String(userDetail.id) })
+                          if (error) setErr(error.message); else { flash('Display name verified'); void openUserAccount(String(userDetail.id)) }
+                        }}>Verify name</Button>
+                      </p>
+                    )}
 
-                    <h6 className="fw-bold">Adverts / campaigns ({userLogs.campaigns.length})</h6>
+                    <h6 className="fw-bold">Ads ({userLogs.campaigns.length})</h6>
                     {userLogs.campaigns.length === 0 ? <p className="small text-muted">None</p> : (
-                      <Table size="sm" responsive className="mb-3">
-                        <thead><tr><th>Title</th><th>Status</th><th>Delivered</th><th>When</th></tr></thead>
-                        <tbody>
-                          {userLogs.campaigns.map((c) => (
-                            <tr key={String(c.id)}>
-                              <td className="small">
-                                {String(c.title)}
-                                <div className="text-muted">{String((c.packages as { name?: string })?.name || '')}</div>
-                              </td>
-                              <td className="small">{String(c.status)}</td>
-                              <td className="small">{Number(c.referrals_delivered || 0)}</td>
-                              <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
+                      <Table size="sm" responsive className="mb-3"><thead><tr><th>Title</th><th>Status</th><th>When</th></tr></thead>
+                        <tbody>{userLogs.campaigns.map((c) => (
+                          <tr key={String(c.id)}><td className="small">{String(c.title)}</td><td className="small">{String(c.status)}</td>
+                          <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td></tr>
+                        ))}</tbody></Table>
                     )}
-
-                    <h6 className="fw-bold">Payment orders ({userLogs.payments.length})</h6>
-                    {userLogs.payments.length === 0 ? <p className="small text-muted">None</p> : (
-                      <Table size="sm" responsive className="mb-3">
-                        <thead><tr><th>Amount</th><th>Chain</th><th>Status</th><th>When</th></tr></thead>
-                        <tbody>
-                          {userLogs.payments.map((c) => (
-                            <tr key={String(c.id)}>
-                              <td className="small">{formatMoney(c.amount_usd || 0)}</td>
-                              <td className="small">{String(c.crypto_chain || '').toUpperCase()}</td>
-                              <td className="small">{String(c.status)}</td>
-                              <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
-                    )}
-
-                    <h6 className="fw-bold">Earn submissions ({userLogs.submissions.length})</h6>
+                    <h6 className="fw-bold">Proofs ({userLogs.submissions.length})</h6>
                     {userLogs.submissions.length === 0 ? <p className="small text-muted">None</p> : (
-                      <Table size="sm" responsive className="mb-3">
-                        <thead><tr><th>Status</th><th>Proof</th><th>When</th></tr></thead>
-                        <tbody>
-                          {userLogs.submissions.map((c) => (
-                            <tr key={String(c.id)}>
-                              <td className="small">{String(c.status)}</td>
-                              <td className="small">{c.screenshot_url ? <a href={String(c.screenshot_url)} target="_blank" rel="noreferrer">view</a> : '—'}</td>
-                              <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
+                      <Table size="sm" responsive className="mb-3"><thead><tr><th>Status</th><th>When</th></tr></thead>
+                        <tbody>{userLogs.submissions.map((c) => (
+                          <tr key={String(c.id)}><td className="small">{String(c.status)}</td>
+                          <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td></tr>
+                        ))}</tbody></Table>
                     )}
-
+                    <h6 className="fw-bold">Payments ({userLogs.payments.length})</h6>
+                    {userLogs.payments.length === 0 ? <p className="small text-muted">None</p> : (
+                      <Table size="sm" responsive className="mb-3"><thead><tr><th>Status</th><th>When</th></tr></thead>
+                        <tbody>{userLogs.payments.map((c) => (
+                          <tr key={String(c.id)}><td className="small">{String(c.status)}</td>
+                          <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td></tr>
+                        ))}</tbody></Table>
+                    )}
                     <h6 className="fw-bold">Withdrawals ({userLogs.withdrawals.length})</h6>
                     {userLogs.withdrawals.length === 0 ? <p className="small text-muted">None</p> : (
-                      <Table size="sm" responsive className="mb-3">
-                        <thead><tr><th>Amount</th><th>Status</th><th>Wallet</th><th>When</th></tr></thead>
-                        <tbody>
-                          {userLogs.withdrawals.map((c) => (
-                            <tr key={String(c.id)}>
-                              <td className="small">{formatMoney(c.amount || 0)}</td>
-                              <td className="small">{String(c.status)}</td>
-                              <td className="small text-truncate" style={{ maxWidth: 120 }}>{String(c.wallet_address || '')}</td>
-                              <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
+                      <Table size="sm" responsive className="mb-3"><thead><tr><th>Amount</th><th>Status</th><th>When</th></tr></thead>
+                        <tbody>{userLogs.withdrawals.map((c) => (
+                          <tr key={String(c.id)}><td className="small">{formatMoney(c.amount || 0)}</td><td className="small">{String(c.status)}</td>
+                          <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td></tr>
+                        ))}</tbody></Table>
                     )}
-
-                    <h6 className="fw-bold">Support tickets ({userLogs.tickets.length})</h6>
+                    <h6 className="fw-bold">Tickets ({userLogs.tickets.length})</h6>
                     {userLogs.tickets.length === 0 ? <p className="small text-muted mb-0">None</p> : (
-                      <Table size="sm" responsive className="mb-0">
-                        <thead><tr><th>Subject</th><th>Status</th><th>When</th></tr></thead>
-                        <tbody>
-                          {userLogs.tickets.map((c) => (
-                            <tr key={String(c.id)}>
-                              <td className="small">{String(c.subject)}</td>
-                              <td className="small">{String(c.status)}</td>
-                              <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </Table>
+                      <Table size="sm" responsive className="mb-0"><thead><tr><th>Subject</th><th>Status</th><th>When</th></tr></thead>
+                        <tbody>{userLogs.tickets.map((c) => (
+                          <tr key={String(c.id)}><td className="small">{String(c.subject)}</td><td className="small">{String(c.status)}</td>
+                          <td className="small">{c.created_at ? new Date(String(c.created_at)).toLocaleString() : ''}</td></tr>
+                        ))}</tbody></Table>
                     )}
                   </>
                 )}
@@ -1177,7 +1117,6 @@ export default function Admin() {
                 <Button variant="secondary" onClick={() => setSelectedUserId(null)}>Close</Button>
               </Modal.Footer>
             </Modal>
-
             </>
           )}
 
