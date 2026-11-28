@@ -1,4 +1,4 @@
-/** Catalog classified by delivery: real people (this platform) vs supplier / non-real */
+/** Same UI classifies delivery: real people vs supplier / non-real */
 
 export type Platform =
   | 'web'
@@ -13,7 +13,6 @@ export type Platform =
 
 export type ServiceKind =
   | 'referral_signup'
-  | 'referral_deposit'
   | 'follow'
   | 'like'
   | 'view'
@@ -21,7 +20,6 @@ export type ServiceKind =
   | 'install'
   | 'comment'
 
-/** Who delivers the result */
 export type DeliveryClass = 'real' | 'supplier'
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
@@ -36,10 +34,8 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
   app: 'Mobile app',
 }
 
-/** User-facing action labels — no “CPA” / generic “service” */
 export const SERVICE_LABEL: Record<ServiceKind, string> = {
   referral_signup: 'Link signups',
-  referral_deposit: 'Link deposits',
   follow: 'Follows',
   like: 'Likes',
   view: 'Views',
@@ -60,19 +56,18 @@ export type CatalogPack = {
   quantity: number
   priceNgn: number
   unit: string
-  category: 'regular' | 'gambling'
-  /** Always real on Promote — delivered by Earn users */
+  category: 'regular'
   delivery: DeliveryClass
   blurb: string
+  /** Supplier rows deep-link into Growth search */
+  growthQuery?: string
 }
 
-/** Promote catalog: only real-people delivery */
+/** Real people — Earn network only (no deposit product) */
 export const REAL_PEOPLE_CATALOG: CatalogPack[] = [
   { name: 'Link signup 20', platform: 'web', service_kind: 'referral_signup', quantity: 20, priceNgn: 1500, unit: 'signups', category: 'regular', delivery: 'real', blurb: 'Real people register via your link · proof on Earn' },
   { name: 'Link signup 50', platform: 'web', service_kind: 'referral_signup', quantity: 50, priceNgn: 3500, unit: 'signups', category: 'regular', delivery: 'real', blurb: 'Real people register via your link · proof on Earn' },
   { name: 'Link signup 100', platform: 'web', service_kind: 'referral_signup', quantity: 100, priceNgn: 6500, unit: 'signups', category: 'regular', delivery: 'real', blurb: 'Real people register via your link · proof on Earn' },
-  { name: 'Link deposit 20', platform: 'web', service_kind: 'referral_deposit', quantity: 20, priceNgn: 2700, unit: 'deposits', category: 'gambling', delivery: 'real', blurb: 'Real people signup + deposit · proof on Earn' },
-  { name: 'Link deposit 50', platform: 'web', service_kind: 'referral_deposit', quantity: 50, priceNgn: 6300, unit: 'deposits', category: 'gambling', delivery: 'real', blurb: 'Real people signup + deposit · proof on Earn' },
   { name: 'IG follow 25', platform: 'instagram', service_kind: 'follow', quantity: 25, priceNgn: 3500, unit: 'follows', category: 'regular', delivery: 'real', blurb: 'Real people follow · screenshot proof' },
   { name: 'IG follow 50', platform: 'instagram', service_kind: 'follow', quantity: 50, priceNgn: 6500, unit: 'follows', category: 'regular', delivery: 'real', blurb: 'Real people follow · screenshot proof' },
   { name: 'IG like 50', platform: 'instagram', service_kind: 'like', quantity: 50, priceNgn: 2500, unit: 'likes', category: 'regular', delivery: 'real', blurb: 'Real people like your post' },
@@ -83,12 +78,24 @@ export const REAL_PEOPLE_CATALOG: CatalogPack[] = [
   { name: 'App install 20', platform: 'app', service_kind: 'install', quantity: 20, priceNgn: 6000, unit: 'installs', category: 'regular', delivery: 'real', blurb: 'Real people install + open · strong proof' },
 ]
 
-export function packsForPlatform(platform: Platform | 'all') {
-  if (platform === 'all') return REAL_PEOPLE_CATALOG
-  return REAL_PEOPLE_CATALOG.filter((p) => p.platform === platform)
+/** Supplier examples in the same picker — checkout completes on Growth (Owlet) */
+export const SUPPLIER_CATALOG: CatalogPack[] = [
+  { name: 'Supplier · IG follow', platform: 'instagram', service_kind: 'follow', quantity: 100, priceNgn: 0, unit: 'follows', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup · not Earn users', growthQuery: 'instagram follow' },
+  { name: 'Supplier · IG like', platform: 'instagram', service_kind: 'like', quantity: 100, priceNgn: 0, unit: 'likes', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'instagram like' },
+  { name: 'Supplier · TT follow', platform: 'tiktok', service_kind: 'follow', quantity: 100, priceNgn: 0, unit: 'follows', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'tiktok follow' },
+  { name: 'Supplier · TT view', platform: 'tiktok', service_kind: 'view', quantity: 1000, priceNgn: 0, unit: 'views', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'tiktok view' },
+  { name: 'Supplier · YT view', platform: 'youtube', service_kind: 'view', quantity: 1000, priceNgn: 0, unit: 'views', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'youtube view' },
+  { name: 'Supplier · TG member', platform: 'telegram', service_kind: 'join', quantity: 100, priceNgn: 0, unit: 'members', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'telegram' },
+]
+
+export function packsFor(delivery: DeliveryClass | 'all', platform: Platform | 'all') {
+  const base =
+    delivery === 'real' ? REAL_PEOPLE_CATALOG : delivery === 'supplier' ? SUPPLIER_CATALOG : [...REAL_PEOPLE_CATALOG, ...SUPPLIER_CATALOG]
+  if (platform === 'all') return base
+  return base.filter((p) => p.platform === platform)
 }
 
 export const CATALOG_COMPARE = {
-  real: 'Real people on this app — Earn users do the action and upload proof. You review delivery.',
-  supplier: 'Supplier / non-real growth — routed via Owlet. Faster catalog, not your Earn users.',
+  real: 'Earn users on this app do the action and upload proof.',
+  supplier: 'Owlet supplier network — live rates at checkout. Not your Earn users.',
 }

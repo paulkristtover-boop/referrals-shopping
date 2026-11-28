@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Alert, Button, Card, Form, Spinner, Badge } from 'react-bootstrap'
 import { ListFilters, ListPagination, paginate } from '../components/ListControls'
 import OrderTimeline from '../components/OrderTimeline'
@@ -11,7 +11,6 @@ import PackagePicker from '../components/PackagePicker'
 import {
   type RefCategory,
   REGULAR_PACKAGES,
-  INVESTMENT_PACKAGES,
   MIN_ORDER_NGN,
   FREE_STARTER_REFS,
   priceForReferrals,
@@ -22,7 +21,7 @@ import {
   categoryHint,
   economicsHint,
 } from '../lib/pricing'
-import { REAL_PEOPLE_CATALOG, PLATFORM_LABEL, packsForPlatform, CATALOG_COMPARE, type Platform } from '../lib/catalog'
+import { PLATFORM_LABEL, packsFor, CATALOG_COMPARE, type Platform, type DeliveryClass } from '../lib/catalog'
 import type { Campaign, Package } from '../lib/types'
 import EmptyState from '../components/EmptyState'
 import { useToast } from '../contexts/ToastContext'
@@ -300,9 +299,10 @@ export default function Promote() {
   const [orders, setOrders] = useState<PayOrder[]>([])
   const [walletDeposits, setWalletDeposits] = useState(envDeposits)
   const [packageId, setPackageId] = useState('')
-  const [refCategory, setRefCategory] = useState<RefCategory>('regular')
+  const [refCategory] = useState<RefCategory>('regular')
   const [referralCount, setReferralCount] = useState(20)
   const [platformFilter, setPlatformFilter] = useState<Platform | 'all'>('all')
+  const [deliveryClass, setDeliveryClass] = useState<DeliveryClass>('real')
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [description, setDescription] = useState('')
@@ -735,7 +735,7 @@ export default function Promote() {
     <>
       <PageHeader title="My Ads" lead="Small ₦ budgets · track delivery" />
       <p className="text-muted mb-3">
-        Real people only — link signups, deposits, follows, joins. Live on Earn after pay + approval.
+        Pick classification: Real people or Supplier / non-real. No deposit product.
         <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ (Flutterwave default). Crypto optional.
         Confirm earner proofs under <strong>Proofs</strong>. Prices are ₦ as shown. <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a>.
       </p>
@@ -762,15 +762,33 @@ export default function Promote() {
           <h5 className="fw-bold">Create ad</h5>
           <p className="small text-muted mb-3">Setup → pay → review → live on Earn</p>
           <Form onSubmit={create}>
-            <Alert variant="light" className="border small mb-3">
-              <strong>Real people</strong> — {CATALOG_COMPARE.real}
-              <br />
-              <span className="text-muted"><strong>Supplier / non-real</strong> — use Growth tab. Not the same inventory.</span>
-            </Alert>
+                        <Form.Group className="mb-3">
+              <Form.Label className="fw-semibold">1. Classification</Form.Label>
+              <div className="d-flex flex-wrap gap-2 mb-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={deliveryClass === 'real' ? 'success' : 'outline-success'}
+                  onClick={() => setDeliveryClass('real')}
+                >
+                  Real people
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={deliveryClass === 'supplier' ? 'secondary' : 'outline-secondary'}
+                  onClick={() => setDeliveryClass('supplier')}
+                >
+                  Supplier / non-real
+                </Button>
+              </div>
+              <Form.Text className="text-muted d-block">
+                {deliveryClass === 'real' ? CATALOG_COMPARE.real : CATALOG_COMPARE.supplier}
+              </Form.Text>
+            </Form.Group>
 
-            {/* 1 · Platform */}
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">1. Platform</Form.Label>
+              <Form.Label className="fw-semibold">2. Platform</Form.Label>
               <div className="d-flex flex-wrap gap-1">
                 <Button type="button" size="sm" variant={platformFilter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setPlatformFilter('all')}>All</Button>
                 {(['web', 'instagram', 'tiktok', 'telegram', 'whatsapp', 'app'] as Platform[]).map((pl) => (
@@ -781,18 +799,33 @@ export default function Promote() {
               </div>
             </Form.Group>
 
-            {/* 2 · Catalog packages */}
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">2. Real-people package (₦)</Form.Label>
+              <Form.Label className="fw-semibold">3. Package</Form.Label>
               <div className="package-picker-grid mb-2">
-                {packsForPlatform(platformFilter).map((pack) => {
+                {packsFor(deliveryClass, platformFilter).map((pack) => {
+                  if (pack.delivery === 'supplier') {
+                    return (
+                      <Link
+                        key={pack.name}
+                        to={`/growth?q=${encodeURIComponent(pack.growthQuery || pack.name)}`}
+                        className="pkg-tile text-decoration-none"
+                      >
+                        <div className="pkg-tile-refs">{pack.quantity}</div>
+                        <div className="pkg-tile-label">{pack.unit}</div>
+                        <div className="pkg-tile-price">Live rate</div>
+                        <div className="pkg-tile-unit">
+                          <span className="badge text-bg-secondary me-1">Supplier</span>
+                          {PLATFORM_LABEL[pack.platform]}
+                        </div>
+                      </Link>
+                    )
+                  }
                   return (
                     <button
                       type="button"
                       key={pack.name}
-                      className={`pkg-tile ${referralCount === pack.quantity && refCategory === pack.category ? 'pkg-tile-active' : ''}`}
+                      className={`pkg-tile ${referralCount === pack.quantity && title === pack.name ? 'pkg-tile-active' : ''}`}
                       onClick={() => {
-                        setRefCategory(pack.category)
                         setReferralCount(pack.quantity)
                         setTitle(pack.name)
                         if (!description.trim()) setDescription(pack.blurb)
@@ -803,32 +836,36 @@ export default function Promote() {
                       <div className="pkg-tile-price">{formatMoney(pack.priceNgn)}</div>
                       <div className="pkg-tile-unit">
                         <span className="badge text-bg-success me-1">Real</span>
-                        {PLATFORM_LABEL[pack.platform]} · {pack.unit}
+                        {PLATFORM_LABEL[pack.platform]}
                       </div>
                     </button>
                   )
                 })}
               </div>
-              <Form.Text className="text-muted">Or classic link sizes below</Form.Text>
-              <PackagePicker
-                category={refCategory}
-                packages={refCategory === 'regular' ? REGULAR_PACKAGES : INVESTMENT_PACKAGES}
-                selectedRefs={referralCount}
-                onSelect={setReferralCount}
-                freeUsed={freeUsed}
-                showFree={refCategory === 'regular' && (platformFilter === 'all' || platformFilter === 'web')}
-              />
+              {deliveryClass === 'real' && (
+                <PackagePicker
+                  category="regular"
+                  packages={REGULAR_PACKAGES}
+                  selectedRefs={referralCount}
+                  onSelect={setReferralCount}
+                  freeUsed={freeUsed}
+                  showFree={platformFilter === 'all' || platformFilter === 'web'}
+                />
+              )}
+              {deliveryClass === 'supplier' && (
+                <p className="small text-muted mb-0">
+                  Supplier packs open <Link to="/growth">Growth</Link> at live Owlet prices (wallet). Same Ads space — different classification.
+                </p>
+              )}
             </Form.Group>
 
-            <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">Result type</Form.Label>
-              <div className="d-flex flex-wrap gap-2">
-                <Button type="button" size="sm" variant={refCategory === 'regular' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('regular'); setReferralCount(20) }}>Real · signup or social</Button>
-                <Button type="button" size="sm" variant={refCategory === 'gambling' ? 'primary' : 'outline-primary'} onClick={() => { setRefCategory('gambling'); setReferralCount(20) }}>Real · signup + deposit</Button>
-              </div>
-              <Form.Text className="text-muted d-block mt-1">{categoryHint(refCategory)}</Form.Text>
-            </Form.Group>
-
+            {deliveryClass === 'supplier' ? (
+              <Alert variant="secondary" className="small">
+                You chose <strong>Supplier / non-real</strong>. Tap a package above to open Growth at live rates.
+                Switch to <strong>Real people</strong> to create an Earn campaign.
+              </Alert>
+            ) : (
+            <>
             {/* Glance summary */}
             <div className="order-glance" role="status">
               <div className="order-glance-item">
@@ -964,6 +1001,8 @@ export default function Promote() {
                 </Button>
               )}
             </div>
+            </>
+            )}
           </Form>
         </Card.Body>
       </Card>

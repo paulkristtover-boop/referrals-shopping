@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Alert, Badge, Button, Card, Form, Spinner, Table } from 'react-bootstrap'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -40,7 +40,8 @@ export default function Growth() {
     refreshProfile?: () => Promise<void>
   }
   const toast = useToast()
-  const [q, setQ] = useState('instagram')
+  const [params] = useSearchParams()
+  const [q, setQ] = useState(() => params.get('q') || 'instagram')
   const [services, setServices] = useState<Svc[]>([])
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -68,6 +69,14 @@ export default function Growth() {
   useEffect(() => {
     void loadOrders()
   }, [loadOrders])
+
+  useEffect(() => {
+    const qq = params.get('q')
+    if (qq) {
+      setQ(qq)
+      // user can press Search; optional auto
+    }
+  }, [params])
 
   useEffect(() => {
     if (!pick) {
