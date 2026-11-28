@@ -3021,3 +3021,47 @@ body {
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* Account / dashboard product hubs */
+.account-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+@media (min-width: 768px) {
+  .account-hub-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.account-hub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--rs-radius);
+  border: 1px solid var(--rs-border);
+  background: var(--rs-surface);
+  box-shadow: var(--rs-shadow);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.account-hub:hover {
+  border-color: var(--rs-primary);
+  color: inherit;
+  transform: translateY(-1px);
+}
+.account-hub i {
+  font-size: 1.25rem;
+  color: var(--rs-primary);
+  margin-bottom: 0.2rem;
+}
+.account-hub span {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.account-hub small {
+  color: var(--bs-secondary-color);
+  font-size: 0.7rem;
+}

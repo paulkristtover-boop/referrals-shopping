@@ -192,6 +192,21 @@ export default function Dashboard() {
       )}
 
       {/* KPI row — 4 max, clear */}
+      <div className="account-hub-grid mb-4">
+        <Link to="/promote" className="account-hub">
+          <i className="bi bi-megaphone" /><span>My Ads</span><small>Promote</small>
+        </Link>
+        <Link to="/earn" className="account-hub">
+          <i className="bi bi-cash-coin" /><span>Earn</span><small>Tasks</small>
+        </Link>
+        <Link to="/bills" className="account-hub">
+          <i className="bi bi-phone" /><span>Bills</span><small>Airtime</small>
+        </Link>
+        <Link to="/growth" className="account-hub">
+          <i className="bi bi-graph-up-arrow" /><span>Growth</span><small>Social</small>
+        </Link>
+      </div>
+
       <Row className="g-2 g-md-3 mb-4">
         <Col xs={6} md={3}>
           <div className="stat-card h-100 fx-panel">
@@ -239,7 +254,7 @@ export default function Dashboard() {
         <Card className="rs-card rs-card-static fx-panel mb-4">
           <Card.Body className="text-center py-4">
             <p className="mb-2 fw-semibold">No ads yet</p>
-            <p className="small text-muted mb-3">Start with a free trial or a small ₦800+ budget.</p>
+            <p className="small text-muted mb-3">Start with a free trial or a small ₦1,500+ budget.</p>
             <Link to="/promote" className="btn btn-primary btn-sm">Create your first ad</Link>
           </Card.Body>
         </Card>

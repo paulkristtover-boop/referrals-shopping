@@ -276,35 +276,60 @@ export default function Account() {
         </div>
       </div>
 
-      {/* Wallet merged into Account */}
+      {/* Balance + product hubs */}
       <Card className="rs-card rs-card-static fx-panel fx-wallet mb-3">
         <Card.Body className="py-3">
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-              <div className="text-muted small text-uppercase" style={{ letterSpacing: '0.04em' }}>
-                Wallet balance
-              </div>
-              <div className="fs-3 fw-bold text-success lh-1">{formatMoney(profile?.balance || 0)}</div>
-              <div className="small text-muted mt-1">Withdraw to Nigerian bank or crypto from here.</div>
-            </div>
-            <div className="d-flex flex-wrap gap-2">
-              <Button as={Link} to="/growth" variant="outline-success" size="sm">
-                Growth
-              </Button>
-              <Button as={Link} to="/bills" variant="success" size="sm">
-                Airtime & bills
-              </Button>
-              <Button as={Link} to="/wallet" variant="primary" size="sm">
-                <i className="bi bi-wallet2 me-1" />
-                Open wallet
-              </Button>
-              <Button as={Link} to="/wallet" variant="outline-primary" size="sm">
-                Withdraw
-              </Button>
-            </div>
+          <div className="text-muted small text-uppercase" style={{ letterSpacing: '0.04em' }}>
+            Wallet
           </div>
+          <div className="fs-3 fw-bold text-success lh-1 mb-1">{formatMoney(profile?.balance || 0)}</div>
+          <p className="small text-muted mb-0">Earn ₦ from tasks · spend on bills / growth · withdraw to bank</p>
         </Card.Body>
       </Card>
+
+      <div className="account-hubs mb-4">
+        <p className="small text-uppercase text-muted fw-semibold mb-2">Marketplace</p>
+        <div className="account-hub-grid mb-3">
+          <Link to="/promote" className="account-hub">
+            <i className="bi bi-megaphone" />
+            <span>My Ads</span>
+            <small>Buy referrals</small>
+          </Link>
+          <Link to="/earn" className="account-hub">
+            <i className="bi bi-cash-coin" />
+            <span>Earn</span>
+            <small>Tasks & proofs</small>
+          </Link>
+          <Link to="/codes" className="account-hub">
+            <i className="bi bi-ticket-perforated" />
+            <span>Codes</span>
+            <small>Free engagement</small>
+          </Link>
+          <Link to="/dashboard" className="account-hub">
+            <i className="bi bi-speedometer2" />
+            <span>Home</span>
+            <small>Pulse</small>
+          </Link>
+        </div>
+        <p className="small text-uppercase text-muted fw-semibold mb-2">Spend wallet</p>
+        <div className="account-hub-grid mb-3">
+          <Link to="/bills" className="account-hub">
+            <i className="bi bi-phone" />
+            <span>Bills</span>
+            <small>Airtime · data · power</small>
+          </Link>
+          <Link to="/growth" className="account-hub">
+            <i className="bi bi-graph-up-arrow" />
+            <span>Growth</span>
+            <small>Social · SABI</small>
+          </Link>
+          <Link to="/wallet" className="account-hub">
+            <i className="bi bi-bank" />
+            <span>Withdraw</span>
+            <small>Bank or crypto</small>
+          </Link>
+        </div>
+      </div>
 
       <Row className="g-3 mb-3">
         {/* Identity */}
@@ -508,24 +533,10 @@ export default function Account() {
                 </span>
                 <i className="bi bi-chevron-right text-muted" />
               </ListGroup.Item>
-              <ListGroup.Item action as={Link} to="/growth" className="d-flex justify-content-between align-items-center">
-                <span>
-                  <i className="bi bi-graph-up-arrow me-2 text-primary" />
-                  Growth · social / SABI
-                </span>
-                <i className="bi bi-chevron-right text-muted" />
-              </ListGroup.Item>
-              <ListGroup.Item action as={Link} to="/bills" className="d-flex justify-content-between align-items-center">
-                <span>
-                  <i className="bi bi-phone me-2 text-primary" />
-                  Airtime · data · bills
-                </span>
-                <i className="bi bi-chevron-right text-muted" />
-              </ListGroup.Item>
               <ListGroup.Item action as={Link} to="/wallet" className="d-flex justify-content-between align-items-center">
                 <span>
                   <i className="bi bi-wallet2 me-2 text-primary" />
-                  Wallet · {formatMoney(profile?.balance || 0)}
+                  Withdraw · {formatMoney(profile?.balance || 0)}
                 </span>
                 <i className="bi bi-chevron-right text-muted" />
               </ListGroup.Item>
