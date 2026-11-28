@@ -731,7 +731,7 @@ export default function Promote() {
 
   return (
     <>
-      <PageHeader title="My Ads" lead="Ship clear offers, small ₦ budgets, track real delivery — not vanity clicks." />
+      <PageHeader title="My Ads" lead="Ship clear offers, small ₦ budgets, track real delivery — not vanity clicks or conference FOMO." />
       <p className="text-muted mb-3">
         Buy referral volume for sites, channels, bots, or groups. Your link is <strong>not live on Earn</strong> until payment clears <em>and</em> admin approves — same idea as infrastructure before lending opens.
         <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ on local rails (Flutterwave). Avoids unnecessary dollar FX for Nigeria-to-Nigeria referral ads; crypto optional.
