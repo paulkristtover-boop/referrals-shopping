@@ -24,6 +24,7 @@ import PosterProofs from './pages/PosterProofs'
 import History from './pages/History'
 import Receipts from './pages/Receipts'
 import Admin from './pages/Admin'
+import AdminOwlet from './pages/AdminOwlet'
 import AdminSupport from './pages/AdminSupport'
 import { useAuth } from './contexts/AuthContext'
 
@@ -181,6 +182,16 @@ export default function App() {
           element={
             <Private>
               <Account />
+            </Private>
+          }
+        />
+        <Route
+          path="admin/owlet"
+          element={
+            <Private>
+              <AdminOnly>
+                <AdminOwlet />
+              </AdminOnly>
             </Private>
           }
         />
