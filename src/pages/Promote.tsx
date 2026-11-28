@@ -734,7 +734,7 @@ export default function Promote() {
       <PageHeader title="My Ads" lead="Ship clear offers, small ₦ budgets, track real delivery — not vanity clicks." />
       <p className="text-muted mb-3">
         Buy referral volume for sites, channels, bots, or groups. Your link is <strong>not live on Earn</strong> until payment clears <em>and</em> admin approves — same idea as infrastructure before lending opens.
-        <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦. Naira (Flutterwave) is the default rail; crypto is optional for people who already hold TRX/SOL/TON.
+        <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ on local rails (Flutterwave). Avoids unnecessary dollar FX for Nigeria-to-Nigeria referral ads; crypto optional.
         Confirm earner proofs under <strong>Proofs</strong>. Prices are ₦ as shown. <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a>.
       </p>
       {!freeUsed && packages.some((x) => Number(x.price_usd) === 0) && (
@@ -877,10 +877,11 @@ export default function Promote() {
             </Form.Group>
             {!isFree && (
               <Form.Group className="mb-3">
-                <Form.Label>Payment rails</Form.Label>
+                <Form.Label>Payment rails (Nigeria-first)</Form.Label>
                 <p className="small text-muted mb-2">
-                  Ad budgets are always priced in <strong>₦</strong>. We use the rails that work for Nigerian advertisers —
-                  not a single stablecoin ideology. Primary: bank/card. Optional: on-chain if you already hold crypto.
+                  Ad budgets stay in <strong>₦</strong> end-to-end for local ads. Africa trade often still routes through
+                  the dollar at banks; we default to <strong>local rails</strong> (card, bank transfer, USSD via Flutterwave)
+                  so domestic Promote → Earn does not need FX. Crypto is optional if you already hold TRX/SOL/TON.
                 </p>
                 <div className="d-flex flex-wrap gap-2 mb-2">
                   <Button
@@ -904,7 +905,7 @@ export default function Promote() {
                 </div>
                 <Form.Text className="text-muted d-block">
                   {payMethod === 'flutterwave'
-                    ? 'Card, bank transfer, USSD. Fixed ₦ amount. Verified on our servers.'
+                    ? 'Local ₦: card, bank transfer, USSD. Fixed amount, no USD conversion for domestic ads. Verified on our servers.'
                     : 'On-chain quote for the same ₦ budget. Volatile coins (not USDT/USDC). Exact amount + timer.'}
                 </Form.Text>
               </Form.Group>

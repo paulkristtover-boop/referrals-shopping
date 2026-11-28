@@ -54,7 +54,7 @@ export default function Home() {
             <p className="small opacity-90 mb-2">{BRAND_TAGLINE}</p>
         <h1 className="display-5 fw-bold mb-2">Promote links. Earners complete the tasks.</h1>
         <p className="lead mb-3 opacity-90">
-          {BRAND_SUB} Pay and withdraw in ₦. Built for sites, channels, bots, and groups across Nigeria.
+          {BRAND_SUB} Pay and withdraw in ₦ on local rails. Domestic ads need no dollar FX — built for sites, channels, bots, and groups across Nigeria.
         </p>
         <div className="avatar-stack mb-3 justify-content-center justify-content-lg-start">
           <span className="av" title="Members">A</span>
@@ -160,7 +160,7 @@ export default function Home() {
         <h2 className="text-center fw-bold mb-1">{BRAND} ad budgets</h2>
         <p className="text-center text-muted small mb-3">For sites, channels, bots, and groups</p>
       </Reveal>
-      <p className="text-center text-muted mb-4">Start from ₦800 — pay per result, like Facebook or Google ads</p>
+      <p className="text-center text-muted mb-4">Start from ₦1,500 — pay per result, like Facebook or Google ads</p>
 
       <h3 className="h6 text-uppercase text-muted fw-bold mb-3">Regular — signup only</h3>
       <Row className="g-3 mb-4">
