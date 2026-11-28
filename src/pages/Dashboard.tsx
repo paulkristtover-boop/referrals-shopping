@@ -164,7 +164,7 @@ export default function Dashboard() {
       <div className="dash-hero home-hero mb-3">
         <PageHeader
           title="Home"
-          lead="Wallet, active ads, and quick actions — real delivery matters more than ad count — manage under My Ads."
+          lead="Balance, ads, earn — then bills & growth from wallet"
           actions={
             <div className="d-flex flex-wrap gap-2">
               <Link to="/promote" className="btn btn-primary btn-sm">
@@ -192,20 +192,44 @@ export default function Dashboard() {
       )}
 
       {/* KPI row — 4 max, clear */}
-      <div className="account-hub-grid mb-4">
-        <Link to="/promote" className="account-hub">
-          <i className="bi bi-megaphone" /><span>My Ads</span><small>Promote</small>
-        </Link>
-        <Link to="/earn" className="account-hub">
-          <i className="bi bi-cash-coin" /><span>Earn</span><small>Tasks</small>
-        </Link>
-        <Link to="/bills" className="account-hub">
-          <i className="bi bi-phone" /><span>Bills</span><small>Airtime</small>
-        </Link>
-        <Link to="/growth" className="account-hub">
-          <i className="bi bi-graph-up-arrow" /><span>Growth</span><small>Social</small>
-        </Link>
-      </div>
+      <section className="ia-section mb-4">
+        <h2 className="ia-section-title">Make money</h2>
+        <div className="account-hub-grid">
+          <Link to="/earn" className="account-hub">
+            <i className="bi bi-cash-coin" /><span>Earn</span><small>Tasks · proofs · ₦</small>
+          </Link>
+          <Link to="/codes" className="account-hub">
+            <i className="bi bi-ticket-perforated" /><span>Codes</span><small>Free tips</small>
+          </Link>
+        </div>
+      </section>
+
+      <section className="ia-section mb-4">
+        <h2 className="ia-section-title">Buy results</h2>
+        <div className="account-hub-grid">
+          <Link to="/promote" className="account-hub">
+            <i className="bi bi-megaphone" /><span>My Ads</span><small>Real people · CPA</small>
+          </Link>
+          <Link to="/growth" className="account-hub">
+            <i className="bi bi-graph-up-arrow" /><span>Growth</span><small>Supplier · Owlet</small>
+          </Link>
+        </div>
+      </section>
+
+      <section className="ia-section mb-4">
+        <h2 className="ia-section-title">Wallet</h2>
+        <div className="account-hub-grid">
+          <Link to="/bills" className="account-hub">
+            <i className="bi bi-phone" /><span>Bills</span><small>Airtime · data · power</small>
+          </Link>
+          <Link to="/wallet" className="account-hub">
+            <i className="bi bi-bank" /><span>Withdraw</span><small>Bank · crypto</small>
+          </Link>
+          <Link to="/account" className="account-hub">
+            <i className="bi bi-person" /><span>Account</span><small>Profile · settings</small>
+          </Link>
+        </div>
+      </section>
 
       <Row className="g-2 g-md-3 mb-4">
         <Col xs={6} md={3}>

@@ -288,7 +288,7 @@ export default function Account() {
       </Card>
 
       <div className="account-hubs mb-4">
-        <p className="small text-uppercase text-muted fw-semibold mb-2">Marketplace</p>
+        <p className="ia-section-title mb-2">Marketplace</p>
         <div className="account-hub-grid mb-3">
           <Link to="/promote" className="account-hub">
             <i className="bi bi-megaphone" />
@@ -311,7 +311,7 @@ export default function Account() {
             <small>Pulse</small>
           </Link>
         </div>
-        <p className="small text-uppercase text-muted fw-semibold mb-2">Spend wallet</p>
+        <p className="ia-section-title mb-2">Spend & withdraw</p>
         <div className="account-hub-grid mb-3">
           <Link to="/bills" className="account-hub">
             <i className="bi bi-phone" />
@@ -502,6 +502,7 @@ export default function Account() {
       {/* Shortcuts */}
       <Card className="rs-card rs-card-static fx-panel mb-3">
         <Card.Header className="fw-semibold bg-transparent">Shortcuts</Card.Header>
+        <p className="ia-section-title mb-2">Activity & support</p>
         <ListGroup variant="flush">
           {profile?.role !== 'admin' && (
             <>

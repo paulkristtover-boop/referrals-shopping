@@ -1,58 +1,79 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
-type Tab = { to: string; icon: string; label: string; end?: boolean }
+type Tab = { to: string; icon: string; label: string; end?: boolean; match?: string[] }
 
 export default function BottomTabBar() {
   const { user, profile } = useAuth()
+  const { pathname } = useLocation()
 
   if (!user) {
-    const guestTabs: Tab[] = [
-      { to: '/', icon: 'bi-house', label: 'Home', end: true },
-      { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
-      { to: '/guide', icon: 'bi-info-circle', label: 'Guide' },
-      { to: '/login', icon: 'bi-box-arrow-in-right', label: 'Login' },
-    ]
-    return <TabBar tabs={guestTabs} />
+    return (
+      <TabBar
+        tabs={[
+          { to: '/', icon: 'bi-house', label: 'Home', end: true },
+          { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
+          { to: '/guide', icon: 'bi-book', label: 'Guide' },
+          { to: '/login', icon: 'bi-box-arrow-in-right', label: 'Login' },
+        ]}
+        pathname={pathname}
+      />
+    )
   }
 
   if (profile?.role === 'admin') {
-    const adminTabs: Tab[] = [
-      { to: '/admin', icon: 'bi-grid-1x2', label: 'CMS', end: true },
-      { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
-      { to: '/admin/support', icon: 'bi-headset', label: 'Support' },
-      { to: '/account', icon: 'bi-person-circle', label: 'Account' },
-    ]
-    return <TabBar tabs={adminTabs} />
+    return (
+      <TabBar
+        tabs={[
+          { to: '/admin', icon: 'bi-grid-1x2', label: 'CMS', end: true, match: ['/admin'] },
+          { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
+          { to: '/admin/support', icon: 'bi-headset', label: 'Support' },
+          { to: '/account', icon: 'bi-person-circle', label: 'Account', match: ['/account', '/wallet', '/bills', '/growth', '/security'] },
+        ]}
+        pathname={pathname}
+      />
+    )
   }
 
-  // Members: My Ads replaces Wallet tab; wallet lives under Account
-  const tabs: Tab[] = [
-    { to: '/dashboard', icon: 'bi-speedometer2', label: 'Home' },
-    { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
-    { to: '/earn', icon: 'bi-cash-coin', label: 'Earn' },
-    { to: '/promote', icon: 'bi-megaphone', label: 'My Ads' },
-    { to: '/account', icon: 'bi-person-circle', label: 'Account' },
-  ]
-  return <TabBar tabs={tabs} />
+  // Ideal member IA: Home → Earn → My Ads → Codes → Account (wallet/spend inside Account)
+  return (
+    <TabBar
+      tabs={[
+        { to: '/dashboard', icon: 'bi-house', label: 'Home', match: ['/dashboard'] },
+        { to: '/earn', icon: 'bi-cash-coin', label: 'Earn' },
+        { to: '/promote', icon: 'bi-megaphone', label: 'Ads' },
+        { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
+        {
+          to: '/account',
+          icon: 'bi-person-circle',
+          label: 'Account',
+          match: ['/account', '/wallet', '/bills', '/growth', '/security', '/history', '/receipts', '/proofs', '/invite'],
+        },
+      ]}
+      pathname={pathname}
+    />
+  )
 }
 
-function TabBar({ tabs }: { tabs: Tab[] }) {
+function TabBar({ tabs, pathname }: { tabs: Tab[]; pathname: string }) {
   return (
-    <nav className="bottom-tab-bar" aria-label="Bottom navigation">
-      {tabs.map((t) => (
-        <NavLink
-          key={t.to}
-          to={t.to}
-          end={t.end}
-          className={({ isActive }) => `bottom-tab ${isActive ? 'active' : ''}`}
-        >
-          <span className="bottom-tab-icon">
-            <i className={`bi ${t.icon}`} />
-          </span>
-          <span className="bottom-tab-label">{t.label}</span>
-        </NavLink>
-      ))}
+    <nav className="bottom-tab-bar" aria-label="Main">
+      {tabs.map((t) => {
+        const extra = t.match?.some((m) => pathname === m || pathname.startsWith(m + '/'))
+        return (
+          <NavLink
+            key={t.to}
+            to={t.to}
+            end={t.end}
+            className={({ isActive }) => `bottom-tab ${isActive || extra ? 'active' : ''}`}
+          >
+            <span className="bottom-tab-icon">
+              <i className={`bi ${t.icon}`} />
+            </span>
+            <span className="bottom-tab-label">{t.label}</span>
+          </NavLink>
+        )
+      })}
     </nav>
   )
 }
