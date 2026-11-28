@@ -731,10 +731,10 @@ export default function Promote() {
 
   return (
     <>
-      <PageHeader title="My Ads" lead="Ship clear offers, small ₦ budgets, track real delivery — not vanity clicks or conference FOMO." />
+      <PageHeader title="My Ads" lead="Small ₦ budgets · track delivery" />
       <p className="text-muted mb-3">
-        Buy referral volume for sites, channels, bots, or groups. Your link is <strong>not live on Earn</strong> until payment clears <em>and</em> admin approves — same idea as infrastructure before lending opens.
-        <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ on local rails (Flutterwave). Avoids unnecessary dollar FX for Nigeria-to-Nigeria referral ads; crypto optional.
+        Buy referral volume for sites, channels, bots, or groups. Live on Earn after pay + admin approval.
+        <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ (Flutterwave default). Crypto optional.
         Confirm earner proofs under <strong>Proofs</strong>. Prices are ₦ as shown. <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a>.
       </p>
       {!freeUsed && packages.some((x) => Number(x.price_usd) === 0) && (
@@ -758,18 +758,7 @@ export default function Promote() {
       <Card className="rs-card rs-card-static mb-4">
         <Card.Body>
           <h5 className="fw-bold">Create ad</h5>
-          <div className="small text-muted mb-3 d-flex flex-wrap gap-2 align-items-center">
-            <span className="badge text-bg-secondary">1. Setup</span>
-            <span className="text-muted">→</span>
-            <span className="badge text-bg-secondary">2. Pay ₦</span>
-            <span className="text-muted">→</span>
-            <span className="badge text-bg-secondary">3. Admin check</span>
-            <span className="text-muted">→</span>
-            <span className="badge text-bg-success">4. Live on Earn</span>
-          </div>
-          <p className="small text-muted mb-3">
-            Nothing to promote on Earn in steps 1–3. Free trial skips pay but still needs a real link; paid ads need Flutterwave/crypto first.
-          </p>
+          <p className="small text-muted mb-3">Setup → pay → review → live on Earn</p>
           <Form onSubmit={create}>
             {/* 1 · What counts as a referral */}
             <Form.Group className="mb-3">
@@ -828,7 +817,7 @@ export default function Promote() {
               </div>
             </div>
             <p className="small text-muted mb-3">
-              {orderSummaryLine(referralCount, isFree ? 0 : effectivePrice, refCategory)}. {economicsHint(refCategory)}. Not on Earn yet until: pay → admin approve → then earners can work.
+              {orderSummaryLine(referralCount, isFree ? 0 : effectivePrice, refCategory)}. {economicsHint(refCategory)}. Goes live after pay + approval.
             </p>
             <Form.Group className="mb-3">
               <Form.Label>Title</Form.Label>
@@ -877,11 +866,9 @@ export default function Promote() {
             </Form.Group>
             {!isFree && (
               <Form.Group className="mb-3">
-                <Form.Label>Payment rails (Nigeria-first)</Form.Label>
+                <Form.Label>Pay with</Form.Label>
                 <p className="small text-muted mb-2">
-                  Ad budgets stay in <strong>₦</strong> end-to-end for local ads. Africa trade often still routes through
-                  the dollar at banks; we default to <strong>local rails</strong> (card, bank transfer, USSD via Flutterwave)
-                  so domestic Promote → Earn does not need FX. Crypto is optional if you already hold TRX/SOL/TON.
+                  Budgets in <strong>₦</strong>. Default: card / bank / USSD. Crypto optional.
                 </p>
                 <div className="d-flex flex-wrap gap-2 mb-2">
                   <Button
@@ -905,17 +892,14 @@ export default function Promote() {
                 </div>
                 <Form.Text className="text-muted d-block">
                   {payMethod === 'flutterwave'
-                    ? 'Local ₦: card, bank transfer, USSD. Fixed amount, no USD conversion for domestic ads. Verified on our servers.'
-                    : 'On-chain quote for the same ₦ budget. Volatile coins (not USDT/USDC). Exact amount + timer.'}
+                    ? 'Card, bank, USSD · fixed ₦'
+                    : 'On-chain · exact amount · ~15 min'}
                 </Form.Text>
               </Form.Group>
             )}
             {payMethod === 'crypto' && !isFree && (
               <Alert variant="warning" className="py-2 small mb-2">
-                <strong>Markets can turn fast.</strong> Large bitcoin options and crowded trades often make prices shaky
-                into Fridays and weekends. Your ad budget is still in <strong>₦</strong>; the TRX/SOL/TON amount is
-                quoted and locked for about <strong>15 minutes</strong> only.
-                Prefer <strong>Flutterwave (₦)</strong> for a fixed naira checkout if you are not actively trading.
+                Crypto moves fast. ₦ budget fixed; chain amount locked ~15 min. Prefer Flutterwave for fixed ₦.
               </Alert>
             )}
             {payMethod === 'crypto' && !isFree && (

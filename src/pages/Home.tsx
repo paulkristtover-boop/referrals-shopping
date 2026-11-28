@@ -54,7 +54,7 @@ export default function Home() {
             <p className="small opacity-90 mb-2">{BRAND_TAGLINE}</p>
         <h1 className="display-5 fw-bold mb-2">Promote links. Earners complete the tasks.</h1>
         <p className="lead mb-3 opacity-90">
-          {BRAND_SUB} Pay and withdraw in ₦ on local rails. Domestic ads need no dollar FX — built for sites, channels, bots, and groups across Nigeria.
+          {BRAND_SUB} Pay and withdraw in ₦. For sites, channels, bots, and groups in Nigeria.
         </p>
         <div className="avatar-stack mb-3 justify-content-center justify-content-lg-start">
           <span className="av" title="Members">A</span>
@@ -110,7 +110,7 @@ export default function Home() {
       </div>
 
       <p className="legal-note text-center small text-muted mb-3 px-2">
-        Transparent ₦ pricing · Daily Promote + Earn ops · Not a conference product · No investment products · No guaranteed returns · Not a lender ·{' '}
+        ₦ pricing · Promote + Earn · No investment products ·{' '}
         <Link to="/legal">Legal</Link>
       </p>
       <div className="ng-strip">

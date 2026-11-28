@@ -519,20 +519,15 @@ export default function Admin() {
     <div className="page-enter">
       <div className="admin-shell d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <p className="small text-uppercase mb-1 opacity-75 fw-semibold">Ops CMS</p>
-          <h1 className="fw-bold mb-0 h3">{BRAND} Admin</h1>
-          <p className="small mb-0 opacity-90">
-            ₦ volume → approve ads → delivery → proofs → payouts. Queues first; vanity users last.
-          </p>
+          <h1 className="fw-bold mb-0 h4">{BRAND} Admin</h1>
+          <p className="small mb-0 opacity-90">Ads · proofs · payouts</p>
         </div>
-        <div className="d-flex flex-wrap gap-2">
+        <div className="d-flex flex-wrap gap-2 align-items-center">
           {pendingC + pendingS + pendingW > 0 && (
-            <span className="badge text-bg-warning align-self-center">
-              {pendingC + pendingS + pendingW} in queue
-            </span>
+            <span className="badge text-bg-warning">{pendingC + pendingS + pendingW} queue</span>
           )}
           <Button size="sm" variant="outline-secondary" onClick={() => void load()}>
-            <i className="bi bi-arrow-clockwise me-1" />Refresh
+            <i className="bi bi-arrow-clockwise" />
           </Button>
         </div>
       </div>
@@ -540,15 +535,13 @@ export default function Admin() {
       {msg && <Alert variant="success" onClose={() => setMsg(null)} dismissible>{msg}</Alert>}
       {err && <Alert variant="danger" onClose={() => setErr(null)} dismissible>{err}</Alert>}
 
-      <p className="small text-muted mb-2">
-        <strong>Real activity</strong> — paid ads, delivery, proofs, payouts. User count alone is not health.
-      </p>
+      <p className="small text-muted mb-2">Paid ads · delivery · proofs · payouts</p>
       <Row className="g-2 g-md-3 mb-2">
         <Col xs={6} md={3}>
           <div className="stat-card h-100">
             <div className="text-muted small">Ad volume (₦)</div>
             <div className="stat-value">{formatMoney(paidAdVolume)}</div>
-            <span className="small text-muted">Real paid budgets — not debt/refi</span>
+            <span className="small text-muted">Paid budgets</span>
           </div>
         </Col>
         <Col xs={6} md={3}>
@@ -596,45 +589,26 @@ export default function Admin() {
           <div className="stat-card">
             <div className="text-muted small">Accounts</div>
             <div className="stat-value">{users.length}</div>
-            <span className="small text-muted">Vanity only</span>
+            <span className="small text-muted">Accounts</span>
           </div>
         </Col>
       </Row>
 
       <div className="admin-layout">
-        <Nav className="admin-nav admin-side">
-          <div className="small text-uppercase text-muted px-2 mb-1 fw-semibold">Daily ops</div>
+        <Nav className="admin-nav admin-side" variant="pills">
           {(
             [
               ['overview', 'Pulse'],
-              ['campaigns', `Ads${pendingC ? ` · ${pendingC}` : ''}`],
-              ['submissions', `Proofs${pendingS ? ` · ${pendingS}` : ''}`],
-              ['withdrawals', `Payouts${pendingW ? ` · ${pendingW}` : ''}`],
-            ] as [TabKey, string][]
-          ).map(([k, label]) => (
-            <Nav.Link key={k} active={tab === k} onClick={() => setTab(k)}>
-              {label}
-            </Nav.Link>
-          ))}
-          <div className="small text-uppercase text-muted px-2 mt-3 mb-1 fw-semibold">Catalog & growth</div>
-          {(
-            [
-              ['packages', 'Packages ₦'],
-              ['codes', 'Free codes'],
-            ] as [TabKey, string][]
-          ).map(([k, label]) => (
-            <Nav.Link key={k} active={tab === k} onClick={() => setTab(k)}>
-              {label}
-            </Nav.Link>
-          ))}
-          <div className="small text-uppercase text-muted px-2 mt-3 mb-1 fw-semibold">Accounts & policy</div>
-          {(
-            [
+              ['campaigns', `Ads${pendingC ? ` ${pendingC}` : ''}`],
+              ['submissions', `Proofs${pendingS ? ` ${pendingS}` : ''}`],
+              ['withdrawals', `Payouts${pendingW ? ` ${pendingW}` : ''}`],
+              ['packages', 'Packages'],
+              ['codes', 'Codes'],
               ['users', 'Accounts'],
               ['settings', 'Settings'],
             ] as [TabKey, string][]
           ).map(([k, label]) => (
-            <Nav.Link key={k} active={tab === k} onClick={() => setTab(k)}>
+            <Nav.Link key={k} active={tab === k} onClick={() => setTab(k)} className="admin-tab">
               {label}
             </Nav.Link>
           ))}
@@ -643,108 +617,57 @@ export default function Admin() {
         <div className="admin-panel">
           {tab === 'overview' && (
             <>
-            <Card className="rs-card rs-card-static mb-3 border-primary">
-              <Card.Body>
-                <h5 className="fw-bold mb-1">Today&apos;s operating order</h5>
-                <ol className="small mb-3 ps-3">
-                  <li><strong>Ads</strong> — confirm Flutterwave/crypto payment, then approve only safe links (no scams).</li>
-                  <li><strong>Delivery</strong> — set delivered count from real earner proofs, not guesses.</li>
-                  <li><strong>Proofs</strong> — approve fair screenshots; reject self-referrals / fakes.</li>
-                  <li><strong>Payouts</strong> — pay verified bank requests; keep earner trust.</li>
-                  <li><strong>Packages / codes</strong> — micro ₦ packs + free engagement codes (not sure-wins).</li>
-                </ol>
-                <p className="small text-muted mb-0">
-                  Nigeria rule: empty signups without delivery or payouts are not growth. Pulse cards above track money and work.
-                </p>
-              </Card.Body>
-            </Card>
-
             <Row className="g-2 mb-3">
-              <Col md={4}>
-                <Card className="rs-card rs-card-static h-100">
-                  <Card.Body>
-                    <div className="fw-semibold mb-2">Queue · Ads</div>
-                    <div className="display-6 fw-bold">{pendingC}</div>
-                    <p className="small text-muted mb-2">Waiting payment review / approval</p>
-                    <Button size="sm" variant={pendingC ? 'primary' : 'outline-secondary'} onClick={() => setTab('campaigns')}>
-                      Open ads
-                    </Button>
-                  </Card.Body>
-                </Card>
+              <Col xs={4}>
+                <button type="button" className="admin-queue-card w-100" onClick={() => setTab('campaigns')}>
+                  <span className="admin-queue-n">{pendingC}</span>
+                  <span className="admin-queue-l">Ads</span>
+                </button>
               </Col>
-              <Col md={4}>
-                <Card className="rs-card rs-card-static h-100">
-                  <Card.Body>
-                    <div className="fw-semibold mb-2">Queue · Proofs</div>
-                    <div className="display-6 fw-bold">{pendingS}</div>
-                    <p className="small text-muted mb-2">Earner screenshots to review</p>
-                    <Button size="sm" variant={pendingS ? 'primary' : 'outline-secondary'} onClick={() => setTab('submissions')}>
-                      Open proofs
-                    </Button>
-                  </Card.Body>
-                </Card>
+              <Col xs={4}>
+                <button type="button" className="admin-queue-card w-100" onClick={() => setTab('submissions')}>
+                  <span className="admin-queue-n">{pendingS}</span>
+                  <span className="admin-queue-l">Proofs</span>
+                </button>
               </Col>
-              <Col md={4}>
-                <Card className="rs-card rs-card-static h-100">
-                  <Card.Body>
-                    <div className="fw-semibold mb-2">Queue · Payouts</div>
-                    <div className="display-6 fw-bold">{pendingW}</div>
-                    <p className="small text-muted mb-2">Bank withdrawals pending</p>
-                    <Button size="sm" variant={pendingW ? 'primary' : 'outline-secondary'} onClick={() => setTab('withdrawals')}>
-                      Open payouts
-                    </Button>
-                  </Card.Body>
-                </Card>
+              <Col xs={4}>
+                <button type="button" className="admin-queue-card w-100" onClick={() => setTab('withdrawals')}>
+                  <span className="admin-queue-n">{pendingW}</span>
+                  <span className="admin-queue-l">Payouts</span>
+                </button>
               </Col>
             </Row>
 
             <Card className="rs-card rs-card-static mb-3">
-              <Card.Body>
-                <h5 className="fw-bold mb-1">Marketplace pulse</h5>
-                <p className="small text-muted mb-2">
-                  Cash ops only: paid ad budgets and delivery. Refinancing or new loans are not revenue — do not treat paper debt moves as growth.
-                </p>
-                <ul className="small mb-0">
-                  <li>Live ads: <strong>{activeAds}</strong></li>
-                  <li>Delivery: <strong>{deliveredRefs.toLocaleString()}</strong> / <strong>{orderedRefs.toLocaleString()}</strong> ({deliveryRate}%)</li>
-                  <li>Ad budgets recognized: <strong>{formatMoney(paidAdVolume)}</strong></li>
-                  <li>Proofs approved: <strong>{proofsApproved}</strong> · payouts paid: <strong>{withdrawalsPaid}</strong></li>
+              <Card.Body className="py-3">
+                <div className="fw-semibold mb-2">Pulse</div>
+                <ul className="small mb-0 admin-pulse-list">
+                  <li>Live ads <strong>{activeAds}</strong></li>
+                  <li>Delivery <strong>{deliveredRefs.toLocaleString()}</strong> / {orderedRefs.toLocaleString()} ({deliveryRate}%)</li>
+                  <li>Paid volume <strong>{formatMoney(paidAdVolume)}</strong></li>
+                  <li>Proofs OK <strong>{proofsApproved}</strong> · paid out <strong>{withdrawalsPaid}</strong></li>
                 </ul>
               </Card.Body>
             </Card>
 
             <Card className="rs-card rs-card-static mb-3">
-              <Card.Body>
-                <h5 className="fw-bold">Compliance & trust</h5>
+              <Card.Body className="py-3">
+                <div className="fw-semibold mb-2">Checklist</div>
                 <ul className="admin-check-list">
-                  <li><i className="bi bi-shield-check" /><span><Link to="/terms">Terms</Link>, <Link to="/privacy">Privacy</Link>, <Link to="/refunds">Refunds</Link> live</span></li>
-                  <li><i className="bi bi-credit-card" /><span>Flutterwave keys + webhook; only real ₦ payments approved</span></li>
-                  <li><i className="bi bi-link-45deg" /><span>Reject illegal / deceptive referral links</span></li>
-                  <li><i className="bi bi-people" /><span>Fair proof review · no self-task abuse</span></li>
-                  <li><i className="bi bi-eye-slash" /><span>Do not paste user email lists into public chats</span></li>
-                  <li><i className="bi bi-bank" /><span>Payouts: ₦ minimum · verified bank details only</span></li>
-                  <li><i className="bi bi-cash-stack" /><span>Tax ID / supplier name in Settings when required</span></li>
+                  <li><i className="bi bi-credit-card" /><span>Flutterwave live · real payments only</span></li>
+                  <li><i className="bi bi-link-45deg" /><span>Reject bad / illegal links</span></li>
+                  <li><i className="bi bi-people" /><span>Fair proofs · no self-tasks</span></li>
+                  <li><i className="bi bi-bank" /><span>Verified banks only</span></li>
+                  <li><i className="bi bi-shield-check" /><span><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></span></li>
                 </ul>
               </Card.Body>
             </Card>
-
-            <div className="d-flex flex-wrap gap-2">
-              <a href={TG} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-primary">
-                <i className="bi bi-telegram me-1" />Telegram
-              </a>
-              <a href={IG} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-danger">
-                <i className="bi bi-instagram me-1" />{IG_HANDLE}
-              </a>
-              <Link to="/legal" className="btn btn-sm btn-outline-secondary">Legal hub</Link>
-              <Button size="sm" variant="outline-secondary" onClick={() => setTab('packages')}>Packages ₦</Button>
-              <Button size="sm" variant="outline-secondary" onClick={() => setTab('codes')}>Free codes</Button>
-            </div>
             </>
           )}
 
           {tab === 'campaigns' && (
             <>
-            <p className="small text-muted mb-2">Approve only after payment is real. Pause abusive ads. Delivery count = completed earner work.</p>
+            <p className="small text-muted mb-2">Pay first · real delivery · pause abuse</p>
             <ListFilters
               search={search}
               onSearch={setSearch}
@@ -1006,7 +929,7 @@ export default function Admin() {
 
           {tab === 'users' && (
             <>
-            <p className="small text-muted mb-2">Accounts for support and roles. Count is vanity — use Pulse for business health.</p>
+            <p className="small text-muted mb-2">Support & roles</p>
             <Alert variant="light" className="border small mb-3">
               <strong>Admin invites are unique UUIDs (one-time).</strong> Generate a token, then promote a user with it.
               Direct “make admin” without a token is blocked after you run <code>invites_admin.sql</code>.
@@ -1260,8 +1183,8 @@ export default function Admin() {
 
           {tab === 'codes' && (
             <div>
-              <h2 className="h5 fw-bold mb-3">Free engagement codes</h2>
-              <p className="small text-muted mb-3">MSport-style codes for traffic — free, no sure-win claims. Not primary revenue.</p>
+              <h2 className="h5 fw-bold mb-3">Codes</h2>
+              <p className="small text-muted mb-3">Free engagement · no sure-wins</p>
               <AdminBetCodes />
             </div>
           )}
