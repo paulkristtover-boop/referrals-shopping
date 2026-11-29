@@ -164,7 +164,7 @@ export default function Dashboard() {
       <div className="dash-hero home-hero mb-3">
         <PageHeader
           title="Home"
-          lead="Balance, ads, earn — then bills & growth from wallet"
+          lead="Your balance, jobs, and orders in one place"
           actions={
             <div className="d-flex flex-wrap gap-2">
               <Link to="/promote" className="btn btn-primary btn-sm">
@@ -192,44 +192,32 @@ export default function Dashboard() {
       )}
 
       {/* KPI row — 4 max, clear */}
-      <section className="ia-section mb-4">
-        <h2 className="ia-section-title">Make money</h2>
-        <div className="account-hub-grid">
-          <Link to="/earn" className="account-hub">
-            <i className="bi bi-cash-coin" /><span>Earn</span><small>Tasks · proofs · ₦</small>
+      <div className="ux-map mb-4">
+        <p className="ux-map-title">What do you want to do?</p>
+        <div className="ux-map-grid">
+          <Link to="/earn" className="ux-map-card ux-map-earn">
+            <span className="ux-map-kicker">Get paid</span>
+            <strong>Earn</strong>
+            <span className="ux-map-desc">Do tasks · upload proof · balance goes up</span>
           </Link>
-          <Link to="/codes" className="account-hub">
-            <i className="bi bi-ticket-perforated" /><span>Codes</span><small>Free tips</small>
+          <Link to="/promote" className="ux-map-card ux-map-buy">
+            <span className="ux-map-kicker">Order delivery</span>
+            <strong>Buy</strong>
+            <span className="ux-map-desc">Real people or supplier · pay in ₦</span>
+          </Link>
+          <Link to="/bills" className="ux-map-card">
+            <span className="ux-map-kicker">Use balance</span>
+            <strong>Bills</strong>
+            <span className="ux-map-desc">Airtime · data · power</span>
+          </Link>
+          <Link to="/wallet" className="ux-map-card">
+            <span className="ux-map-kicker">Cash out</span>
+            <strong>Withdraw</strong>
+            <span className="ux-map-desc">Bank or crypto</span>
           </Link>
         </div>
-      </section>
+      </div>
 
-      <section className="ia-section mb-4">
-        <h2 className="ia-section-title">Buy delivery</h2>
-        <div className="account-hub-grid">
-          <Link to="/promote" className="account-hub">
-            <i className="bi bi-megaphone" /><span>My Ads</span><small>Real people</small>
-          </Link>
-          <Link to="/growth" className="account-hub">
-            <i className="bi bi-graph-up-arrow" /><span>Growth</span><small>Supplier / non-real</small>
-          </Link>
-        </div>
-      </section>
-
-      <section className="ia-section mb-4">
-        <h2 className="ia-section-title">Wallet</h2>
-        <div className="account-hub-grid">
-          <Link to="/bills" className="account-hub">
-            <i className="bi bi-phone" /><span>Bills</span><small>Airtime · data · power</small>
-          </Link>
-          <Link to="/wallet" className="account-hub">
-            <i className="bi bi-bank" /><span>Withdraw</span><small>Bank · crypto</small>
-          </Link>
-          <Link to="/account" className="account-hub">
-            <i className="bi bi-person" /><span>Account</span><small>Profile · settings</small>
-          </Link>
-        </div>
-      </section>
 
       <Row className="g-2 g-md-3 mb-4">
         <Col xs={6} md={3}>

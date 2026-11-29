@@ -55,7 +55,7 @@ export default function Home() {
             <p className="small opacity-90 mb-2">{BRAND_TAGLINE}</p>
         <h1 className="display-5 fw-bold mb-2">Promote links. Earners complete the tasks.</h1>
         <p className="lead mb-3 opacity-90">
-          {BRAND_SUB} Pay and withdraw in ₦. For sites, channels, bots, and groups in Nigeria.
+          {BRAND_SUB} Nigeria-first · wallet in ₦ · real proofs
         </p>
         <div className="avatar-stack mb-3 justify-content-center justify-content-lg-start">
           <span className="av" title="Members">A</span>

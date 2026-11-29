@@ -12,8 +12,8 @@ export default function BottomTabBar() {
       <TabBar
         tabs={[
           { to: '/', icon: 'bi-house', label: 'Home', end: true },
-          { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
-          { to: '/guide', icon: 'bi-book', label: 'Guide' },
+          { to: '/codes', icon: 'bi-ticket-perforated', label: 'Free' },
+          { to: '/guide', icon: 'bi-book', label: 'How' },
           { to: '/login', icon: 'bi-box-arrow-in-right', label: 'Login' },
         ]}
         pathname={pathname}
@@ -25,28 +25,31 @@ export default function BottomTabBar() {
     return (
       <TabBar
         tabs={[
-          { to: '/admin', icon: 'bi-grid-1x2', label: 'CMS', end: true, match: ['/admin'] },
-          { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
-          { to: '/admin/support', icon: 'bi-headset', label: 'Support' },
-          { to: '/account', icon: 'bi-person-circle', label: 'Account', match: ['/account', '/wallet', '/bills', '/growth', '/security'] },
+          { to: '/admin', icon: 'bi-grid-1x2', label: 'Admin', end: true, match: ['/admin'] },
+          { to: '/codes', icon: 'bi-ticket-perforated', label: 'Free' },
+          { to: '/admin/support', icon: 'bi-headset', label: 'Help' },
+          { to: '/account', icon: 'bi-person-circle', label: 'Me', match: ['/account', '/wallet', '/bills', '/growth', '/security'] },
         ]}
         pathname={pathname}
       />
     )
   }
 
-  // Ideal member IA: Home → Earn → My Ads → Codes → Account (wallet/spend inside Account)
+  /**
+   * Plain map:
+   * Home = overview · Earn = get paid · Buy = order delivery · Free = codes · Me = money & settings
+   */
   return (
     <TabBar
       tabs={[
         { to: '/dashboard', icon: 'bi-house', label: 'Home', match: ['/dashboard'] },
         { to: '/earn', icon: 'bi-cash-coin', label: 'Earn' },
-        { to: '/promote', icon: 'bi-megaphone', label: 'Ads' },
-        { to: '/codes', icon: 'bi-ticket-perforated', label: 'Codes' },
+        { to: '/promote', icon: 'bi-bag-plus', label: 'Buy' },
+        { to: '/codes', icon: 'bi-ticket-perforated', label: 'Free' },
         {
           to: '/account',
           icon: 'bi-person-circle',
-          label: 'Account',
+          label: 'Me',
           match: ['/account', '/wallet', '/bills', '/growth', '/security', '/history', '/receipts', '/proofs', '/invite'],
         },
       ]}

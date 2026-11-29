@@ -209,7 +209,7 @@ export default function Account() {
     <div className="page-enter account-page fx-account">
       <PageHeader
         title="Account"
-        lead="Identity · wallet · security — your control center."
+        lead="Profile, balance, bills, withdraw"
         actions={
           <Button size="sm" variant="outline-primary" className="fx-btn-ghost" onClick={() => window.dispatchEvent(new Event('rs-replay-guide'))}>
             <i className="bi bi-question-circle me-1" />
@@ -287,46 +287,28 @@ export default function Account() {
         </Card.Body>
       </Card>
 
-      <div className="account-hubs mb-4">
-        <p className="ia-section-title mb-2">Marketplace</p>
-        <div className="account-hub-grid mb-3">
-          <Link to="/promote" className="account-hub">
-            <i className="bi bi-megaphone" />
-            <span>My Ads</span>
-            <small>Real people</small>
+      <div className="ux-map mb-4">
+        <p className="ux-map-title">Money tools</p>
+        <div className="ux-map-grid">
+          <Link to="/bills" className="ux-map-card">
+            <span className="ux-map-kicker">Pay bills</span>
+            <strong>Airtime & data</strong>
+            <span className="ux-map-desc">From your balance</span>
           </Link>
-          <Link to="/earn" className="account-hub">
-            <i className="bi bi-cash-coin" />
-            <span>Earn</span>
-            <small>Tasks & proofs</small>
+          <Link to="/wallet" className="ux-map-card">
+            <span className="ux-map-kicker">Cash out</span>
+            <strong>Withdraw</strong>
+            <span className="ux-map-desc">Bank or crypto</span>
           </Link>
-          <Link to="/codes" className="account-hub">
-            <i className="bi bi-ticket-perforated" />
-            <span>Codes</span>
-            <small>Free engagement</small>
+          <Link to="/promote" className="ux-map-card">
+            <span className="ux-map-kicker">Order</span>
+            <strong>Buy delivery</strong>
+            <span className="ux-map-desc">Real or supplier</span>
           </Link>
-          <Link to="/dashboard" className="account-hub">
-            <i className="bi bi-speedometer2" />
-            <span>Home</span>
-            <small>Pulse</small>
-          </Link>
-        </div>
-        <p className="ia-section-title mb-2">Spend & withdraw</p>
-        <div className="account-hub-grid mb-3">
-          <Link to="/bills" className="account-hub">
-            <i className="bi bi-phone" />
-            <span>Bills</span>
-            <small>Airtime · data · power</small>
-          </Link>
-          <Link to="/growth" className="account-hub">
-            <i className="bi bi-graph-up-arrow" />
-            <span>Growth</span>
-            <small>Supplier / non-real</small>
-          </Link>
-          <Link to="/wallet" className="account-hub">
-            <i className="bi bi-bank" />
-            <span>Withdraw</span>
-            <small>Bank or crypto</small>
+          <Link to="/earn" className="ux-map-card">
+            <span className="ux-map-kicker">Jobs</span>
+            <strong>Earn</strong>
+            <span className="ux-map-desc">Tasks & proof</span>
           </Link>
         </div>
       </div>

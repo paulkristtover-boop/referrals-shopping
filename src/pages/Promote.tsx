@@ -733,7 +733,7 @@ export default function Promote() {
 
   return (
     <>
-      <PageHeader title="My Ads" lead="Small ₦ budgets · track delivery" />
+      <PageHeader title="Buy" lead="Choose Real people or Supplier · pay ₦ · track delivery" />
       <p className="text-muted mb-3">
         Pick classification: Real people or Supplier / non-real. No deposit product.
         <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ (Flutterwave default). Crypto optional.
@@ -759,7 +759,7 @@ export default function Promote() {
 
       <Card className="rs-card rs-card-static mb-4">
         <Card.Body>
-          <h5 className="fw-bold">Create ad</h5>
+          <h5 className="fw-bold">New order</h5>
           <p className="small text-muted mb-3">Setup → pay → review → live on Earn</p>
           <Form onSubmit={create}>
                         <Form.Group className="mb-3">
@@ -1007,7 +1007,7 @@ export default function Promote() {
         </Card.Body>
       </Card>
 
-      <h4 className="fw-bold">Manage ads</h4>
+      <h4 className="fw-bold">Your orders</h4>
       {campaigns.length > 0 && (
         <ListFilters
           search={search}
