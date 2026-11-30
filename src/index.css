@@ -3133,3 +3133,11 @@ body {
   border-color: color-mix(in srgb, #0ea5e9 35%, var(--rs-border));
   background: color-mix(in srgb, #0ea5e9 6%, var(--rs-surface));
 }
+
+.catalog-chip-row {
+  max-height: 5.5rem;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.15rem;
+}

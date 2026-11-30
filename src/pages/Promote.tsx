@@ -21,7 +21,7 @@ import {
   categoryHint,
   economicsHint,
 } from '../lib/pricing'
-import { PLATFORM_LABEL, packsFor, CATALOG_COMPARE, type Platform, type DeliveryClass } from '../lib/catalog'
+import { PLATFORM_LABEL, PLATFORM_LIST, ORDER_CATEGORY_LABEL, SERVICE_LABEL, packsFor, CATALOG_COMPARE, type Platform, type DeliveryClass, type OrderCategory, type ServiceKind } from '../lib/catalog'
 import type { Campaign, Package } from '../lib/types'
 import EmptyState from '../components/EmptyState'
 import { useToast } from '../contexts/ToastContext'
@@ -303,6 +303,8 @@ export default function Promote() {
   const [referralCount, setReferralCount] = useState(20)
   const [platformFilter, setPlatformFilter] = useState<Platform | 'all'>('all')
   const [deliveryClass, setDeliveryClass] = useState<DeliveryClass>('real')
+  const [orderCategory, setOrderCategory] = useState<OrderCategory | 'all'>('all')
+  const [actionFilter, setActionFilter] = useState<ServiceKind | 'all'>('all')
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [description, setDescription] = useState('')
@@ -788,10 +790,22 @@ export default function Promote() {
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">2. Platform</Form.Label>
+              <Form.Label className="fw-semibold">2. Order category</Form.Label>
               <div className="d-flex flex-wrap gap-1">
+                <Button type="button" size="sm" variant={orderCategory === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setOrderCategory('all')}>All</Button>
+                {(Object.keys(ORDER_CATEGORY_LABEL) as OrderCategory[]).map((oc) => (
+                  <Button key={oc} type="button" size="sm" variant={orderCategory === oc ? 'primary' : 'outline-secondary'} onClick={() => setOrderCategory(oc)}>
+                    {ORDER_CATEGORY_LABEL[oc]}
+                  </Button>
+                ))}
+              </div>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label className="fw-semibold">3. Platform</Form.Label>
+              <div className="d-flex flex-wrap gap-1 catalog-chip-row">
                 <Button type="button" size="sm" variant={platformFilter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setPlatformFilter('all')}>All</Button>
-                {(['web', 'instagram', 'tiktok', 'telegram', 'whatsapp', 'app'] as Platform[]).map((pl) => (
+                {PLATFORM_LIST.map((pl) => (
                   <Button key={pl} type="button" size="sm" variant={platformFilter === pl ? 'primary' : 'outline-secondary'} onClick={() => setPlatformFilter(pl)}>
                     {PLATFORM_LABEL[pl]}
                   </Button>
@@ -800,9 +814,21 @@ export default function Promote() {
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">3. Package</Form.Label>
+              <Form.Label className="fw-semibold">4. Action</Form.Label>
+              <div className="d-flex flex-wrap gap-1 catalog-chip-row">
+                <Button type="button" size="sm" variant={actionFilter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setActionFilter('all')}>All</Button>
+                {(['referral_signup', 'follow', 'like', 'view', 'join', 'install', 'comment', 'share', 'subscribe', 'repost'] as ServiceKind[]).map((sk) => (
+                  <Button key={sk} type="button" size="sm" variant={actionFilter === sk ? 'primary' : 'outline-secondary'} onClick={() => setActionFilter(sk)}>
+                    {SERVICE_LABEL[sk]}
+                  </Button>
+                ))}
+              </div>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label className="fw-semibold">5. Package</Form.Label>
               <div className="package-picker-grid mb-2">
-                {packsFor(deliveryClass, platformFilter).map((pack) => {
+                {packsFor(deliveryClass, platformFilter, orderCategory, actionFilter).map((pack) => {
                   if (pack.delivery === 'supplier') {
                     return (
                       <Link
@@ -836,7 +862,7 @@ export default function Promote() {
                       <div className="pkg-tile-price">{formatMoney(pack.priceNgn)}</div>
                       <div className="pkg-tile-unit">
                         <span className="badge text-bg-success me-1">Real</span>
-                        {PLATFORM_LABEL[pack.platform]}
+                        {PLATFORM_LABEL[pack.platform]} · {SERVICE_LABEL[pack.service_kind]}
                       </div>
                     </button>
                   )

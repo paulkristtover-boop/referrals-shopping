@@ -1,4 +1,7 @@
-/** Same UI classifies delivery: real people vs supplier / non-real */
+/**
+ * Order catalog — classification, platform, action type, packages
+ * Real people = Earn network · Supplier = Owlet / non-real
+ */
 
 export type Platform =
   | 'web'
@@ -9,7 +12,11 @@ export type Platform =
   | 'youtube'
   | 'facebook'
   | 'x'
+  | 'threads'
+  | 'linkedin'
+  | 'snapchat'
   | 'app'
+  | 'audiomack'
 
 export type ServiceKind =
   | 'referral_signup'
@@ -19,8 +26,18 @@ export type ServiceKind =
   | 'join'
   | 'install'
   | 'comment'
+  | 'share'
+  | 'save'
+  | 'subscribe'
+  | 'repost'
+  | 'story'
+  | 'review'
 
+/** Who delivers */
 export type DeliveryClass = 'real' | 'supplier'
+
+/** What kind of outcome */
+export type OrderCategory = 'traffic' | 'engagement' | 'community' | 'installs' | 'content'
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
   web: 'Website / link',
@@ -31,8 +48,27 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
   youtube: 'YouTube',
   facebook: 'Facebook',
   x: 'X',
+  threads: 'Threads',
+  linkedin: 'LinkedIn',
+  snapchat: 'Snapchat',
   app: 'Mobile app',
+  audiomack: 'Audiomack',
 }
+
+export const PLATFORM_LIST: Platform[] = [
+  'web',
+  'instagram',
+  'tiktok',
+  'telegram',
+  'whatsapp',
+  'youtube',
+  'facebook',
+  'x',
+  'threads',
+  'linkedin',
+  'app',
+  'audiomack',
+]
 
 export const SERVICE_LABEL: Record<ServiceKind, string> = {
   referral_signup: 'Link signups',
@@ -42,6 +78,12 @@ export const SERVICE_LABEL: Record<ServiceKind, string> = {
   join: 'Joins',
   install: 'Installs',
   comment: 'Comments',
+  share: 'Shares',
+  save: 'Saves',
+  subscribe: 'Subscribes',
+  repost: 'Reposts',
+  story: 'Story views',
+  review: 'Reviews',
 }
 
 export const DELIVERY_LABEL: Record<DeliveryClass, string> = {
@@ -49,50 +91,165 @@ export const DELIVERY_LABEL: Record<DeliveryClass, string> = {
   supplier: 'Supplier / non-real',
 }
 
+export const ORDER_CATEGORY_LABEL: Record<OrderCategory, string> = {
+  traffic: 'Traffic / signups',
+  engagement: 'Engagement',
+  community: 'Community',
+  installs: 'App installs',
+  content: 'Content boost',
+}
+
 export type CatalogPack = {
   name: string
   platform: Platform
   service_kind: ServiceKind
+  order_category: OrderCategory
   quantity: number
   priceNgn: number
   unit: string
   category: 'regular'
   delivery: DeliveryClass
   blurb: string
-  /** Supplier rows deep-link into Growth search */
   growthQuery?: string
 }
 
-/** Real people — Earn network only (no deposit product) */
+function rp(
+  name: string,
+  platform: Platform,
+  service_kind: ServiceKind,
+  order_category: OrderCategory,
+  quantity: number,
+  priceNgn: number,
+  unit: string,
+  blurb: string
+): CatalogPack {
+  return {
+    name,
+    platform,
+    service_kind,
+    order_category,
+    quantity,
+    priceNgn,
+    unit,
+    category: 'regular',
+    delivery: 'real',
+    blurb,
+  }
+}
+
+function sup(
+  name: string,
+  platform: Platform,
+  service_kind: ServiceKind,
+  order_category: OrderCategory,
+  quantity: number,
+  unit: string,
+  growthQuery: string
+): CatalogPack {
+  return {
+    name,
+    platform,
+    service_kind,
+    order_category,
+    quantity,
+    priceNgn: 0,
+    unit,
+    category: 'regular',
+    delivery: 'supplier',
+    blurb: 'Live supplier rate + markup · not Earn users',
+    growthQuery,
+  }
+}
+
+/** Real people — Earn network */
 export const REAL_PEOPLE_CATALOG: CatalogPack[] = [
-  { name: 'Link signup 20', platform: 'web', service_kind: 'referral_signup', quantity: 20, priceNgn: 1500, unit: 'signups', category: 'regular', delivery: 'real', blurb: 'Real people register via your link · proof on Earn' },
-  { name: 'Link signup 50', platform: 'web', service_kind: 'referral_signup', quantity: 50, priceNgn: 3500, unit: 'signups', category: 'regular', delivery: 'real', blurb: 'Real people register via your link · proof on Earn' },
-  { name: 'Link signup 100', platform: 'web', service_kind: 'referral_signup', quantity: 100, priceNgn: 6500, unit: 'signups', category: 'regular', delivery: 'real', blurb: 'Real people register via your link · proof on Earn' },
-  { name: 'IG follow 25', platform: 'instagram', service_kind: 'follow', quantity: 25, priceNgn: 3500, unit: 'follows', category: 'regular', delivery: 'real', blurb: 'Real people follow · screenshot proof' },
-  { name: 'IG follow 50', platform: 'instagram', service_kind: 'follow', quantity: 50, priceNgn: 6500, unit: 'follows', category: 'regular', delivery: 'real', blurb: 'Real people follow · screenshot proof' },
-  { name: 'IG like 50', platform: 'instagram', service_kind: 'like', quantity: 50, priceNgn: 2500, unit: 'likes', category: 'regular', delivery: 'real', blurb: 'Real people like your post' },
-  { name: 'TT follow 25', platform: 'tiktok', service_kind: 'follow', quantity: 25, priceNgn: 4000, unit: 'follows', category: 'regular', delivery: 'real', blurb: 'Real people follow on TikTok' },
-  { name: 'TT like 50', platform: 'tiktok', service_kind: 'like', quantity: 50, priceNgn: 2800, unit: 'likes', category: 'regular', delivery: 'real', blurb: 'Real people like your video' },
-  { name: 'TG join 25', platform: 'telegram', service_kind: 'join', quantity: 25, priceNgn: 3000, unit: 'joins', category: 'regular', delivery: 'real', blurb: 'Real people join group/channel' },
-  { name: 'WA join 25', platform: 'whatsapp', service_kind: 'join', quantity: 25, priceNgn: 3200, unit: 'joins', category: 'regular', delivery: 'real', blurb: 'Real people join WhatsApp group' },
-  { name: 'App install 20', platform: 'app', service_kind: 'install', quantity: 20, priceNgn: 6000, unit: 'installs', category: 'regular', delivery: 'real', blurb: 'Real people install + open · strong proof' },
+  // Traffic
+  rp('Link signup 10', 'web', 'referral_signup', 'traffic', 10, 800, 'signups', 'Real people register via your link'),
+  rp('Link signup 20', 'web', 'referral_signup', 'traffic', 20, 1500, 'signups', 'Real people register via your link'),
+  rp('Link signup 50', 'web', 'referral_signup', 'traffic', 50, 3500, 'signups', 'Real people register via your link'),
+  rp('Link signup 100', 'web', 'referral_signup', 'traffic', 100, 6500, 'signups', 'Real people register via your link'),
+  rp('Link signup 250', 'web', 'referral_signup', 'traffic', 250, 15000, 'signups', 'Real people register via your link'),
+  // Instagram
+  rp('IG follow 25', 'instagram', 'follow', 'engagement', 25, 3500, 'follows', 'Real people follow · proof'),
+  rp('IG follow 50', 'instagram', 'follow', 'engagement', 50, 6500, 'follows', 'Real people follow · proof'),
+  rp('IG follow 100', 'instagram', 'follow', 'engagement', 100, 12000, 'follows', 'Real people follow · proof'),
+  rp('IG like 50', 'instagram', 'like', 'engagement', 50, 2500, 'likes', 'Real people like a post'),
+  rp('IG like 100', 'instagram', 'like', 'engagement', 100, 4500, 'likes', 'Real people like a post'),
+  rp('IG comment 15', 'instagram', 'comment', 'engagement', 15, 4500, 'comments', 'Real people comment · you set text in brief'),
+  rp('IG save 30', 'instagram', 'save', 'engagement', 30, 3200, 'saves', 'Real people save your post'),
+  rp('IG share 20', 'instagram', 'share', 'engagement', 20, 4000, 'shares', 'Real people share / story'),
+  rp('IG story 40', 'instagram', 'story', 'content', 40, 2800, 'views', 'Real people view story'),
+  // TikTok
+  rp('TT follow 25', 'tiktok', 'follow', 'engagement', 25, 4000, 'follows', 'Real people follow'),
+  rp('TT follow 50', 'tiktok', 'follow', 'engagement', 50, 7500, 'follows', 'Real people follow'),
+  rp('TT like 50', 'tiktok', 'like', 'engagement', 50, 2800, 'likes', 'Real people like video'),
+  rp('TT like 100', 'tiktok', 'like', 'engagement', 100, 5000, 'likes', 'Real people like video'),
+  rp('TT view 100', 'tiktok', 'view', 'content', 100, 2000, 'views', 'Real people watch'),
+  rp('TT view 250', 'tiktok', 'view', 'content', 250, 4200, 'views', 'Real people watch'),
+  rp('TT comment 15', 'tiktok', 'comment', 'engagement', 15, 4800, 'comments', 'Real people comment'),
+  rp('TT share 20', 'tiktok', 'share', 'engagement', 20, 4500, 'shares', 'Real people share'),
+  // Telegram / WhatsApp
+  rp('TG join 25', 'telegram', 'join', 'community', 25, 3000, 'joins', 'Real people join group/channel'),
+  rp('TG join 50', 'telegram', 'join', 'community', 50, 5500, 'joins', 'Real people join group/channel'),
+  rp('TG join 100', 'telegram', 'join', 'community', 100, 10000, 'joins', 'Real people join group/channel'),
+  rp('WA join 25', 'whatsapp', 'join', 'community', 25, 3200, 'joins', 'Real people join WhatsApp'),
+  rp('WA join 50', 'whatsapp', 'join', 'community', 50, 5800, 'joins', 'Real people join WhatsApp'),
+  // YouTube / Facebook / X
+  rp('YT sub 15', 'youtube', 'subscribe', 'engagement', 15, 4500, 'subs', 'Real people subscribe'),
+  rp('YT sub 30', 'youtube', 'subscribe', 'engagement', 30, 8500, 'subs', 'Real people subscribe'),
+  rp('YT view 50', 'youtube', 'view', 'content', 50, 2500, 'views', 'Real people watch'),
+  rp('YT like 30', 'youtube', 'like', 'engagement', 30, 3000, 'likes', 'Real people like'),
+  rp('FB follow 25', 'facebook', 'follow', 'engagement', 25, 3000, 'follows', 'Real people follow page'),
+  rp('FB like 40', 'facebook', 'like', 'engagement', 40, 2800, 'likes', 'Real people like post'),
+  rp('FB join 25', 'facebook', 'join', 'community', 25, 3500, 'joins', 'Real people join group'),
+  rp('X follow 25', 'x', 'follow', 'engagement', 25, 3500, 'follows', 'Real people follow'),
+  rp('X like 40', 'x', 'like', 'engagement', 40, 2600, 'likes', 'Real people like'),
+  rp('X repost 20', 'x', 'repost', 'engagement', 20, 4000, 'reposts', 'Real people repost'),
+  // Threads / LinkedIn / App / Audiomack
+  rp('Threads follow 25', 'threads', 'follow', 'engagement', 25, 3200, 'follows', 'Real people follow'),
+  rp('LI follow 20', 'linkedin', 'follow', 'engagement', 20, 5000, 'follows', 'Real people follow / connect style'),
+  rp('App install 15', 'app', 'install', 'installs', 15, 5000, 'installs', 'Real people install + open'),
+  rp('App install 30', 'app', 'install', 'installs', 30, 9500, 'installs', 'Real people install + open'),
+  rp('App install 50', 'app', 'install', 'installs', 50, 15000, 'installs', 'Real people install + open'),
+  rp('Audiomack follow 25', 'audiomack', 'follow', 'engagement', 25, 3000, 'follows', 'Real people follow artist'),
+  rp('Audiomack play 50', 'audiomack', 'view', 'content', 50, 2200, 'plays', 'Real people play track'),
 ]
 
-/** Supplier examples in the same picker — checkout completes on Growth (Owlet) */
+/** Supplier examples — same Buy UI, live rates on Growth */
 export const SUPPLIER_CATALOG: CatalogPack[] = [
-  { name: 'Supplier · IG follow', platform: 'instagram', service_kind: 'follow', quantity: 100, priceNgn: 0, unit: 'follows', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup · not Earn users', growthQuery: 'instagram follow' },
-  { name: 'Supplier · IG like', platform: 'instagram', service_kind: 'like', quantity: 100, priceNgn: 0, unit: 'likes', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'instagram like' },
-  { name: 'Supplier · TT follow', platform: 'tiktok', service_kind: 'follow', quantity: 100, priceNgn: 0, unit: 'follows', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'tiktok follow' },
-  { name: 'Supplier · TT view', platform: 'tiktok', service_kind: 'view', quantity: 1000, priceNgn: 0, unit: 'views', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'tiktok view' },
-  { name: 'Supplier · YT view', platform: 'youtube', service_kind: 'view', quantity: 1000, priceNgn: 0, unit: 'views', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'youtube view' },
-  { name: 'Supplier · TG member', platform: 'telegram', service_kind: 'join', quantity: 100, priceNgn: 0, unit: 'members', category: 'regular', delivery: 'supplier', blurb: 'Owlet rate + markup', growthQuery: 'telegram' },
+  sup('Supplier · IG follow', 'instagram', 'follow', 'engagement', 100, 'follows', 'instagram follow'),
+  sup('Supplier · IG like', 'instagram', 'like', 'engagement', 100, 'likes', 'instagram like'),
+  sup('Supplier · IG view', 'instagram', 'view', 'content', 1000, 'views', 'instagram view'),
+  sup('Supplier · TT follow', 'tiktok', 'follow', 'engagement', 100, 'follows', 'tiktok follow'),
+  sup('Supplier · TT like', 'tiktok', 'like', 'engagement', 100, 'likes', 'tiktok like'),
+  sup('Supplier · TT view', 'tiktok', 'view', 'content', 1000, 'views', 'tiktok view'),
+  sup('Supplier · YT sub', 'youtube', 'subscribe', 'engagement', 100, 'subs', 'youtube subscriber'),
+  sup('Supplier · YT view', 'youtube', 'view', 'content', 1000, 'views', 'youtube view'),
+  sup('Supplier · TG member', 'telegram', 'join', 'community', 100, 'members', 'telegram'),
+  sup('Supplier · FB page', 'facebook', 'follow', 'engagement', 100, 'follows', 'facebook'),
+  sup('Supplier · X follow', 'x', 'follow', 'engagement', 100, 'follows', 'twitter follow'),
+  sup('Supplier · Snapchat', 'snapchat', 'follow', 'engagement', 100, 'adds', 'snapchat'),
+  sup('Supplier · Threads', 'threads', 'follow', 'engagement', 100, 'follows', 'threads'),
+  sup('Supplier · LinkedIn', 'linkedin', 'follow', 'engagement', 50, 'follows', 'linkedin'),
+  sup('Supplier · Audiomack', 'audiomack', 'view', 'content', 1000, 'plays', 'audiomack'),
 ]
 
-export function packsFor(delivery: DeliveryClass | 'all', platform: Platform | 'all') {
-  const base =
-    delivery === 'real' ? REAL_PEOPLE_CATALOG : delivery === 'supplier' ? SUPPLIER_CATALOG : [...REAL_PEOPLE_CATALOG, ...SUPPLIER_CATALOG]
-  if (platform === 'all') return base
-  return base.filter((p) => p.platform === platform)
+export function packsFor(
+  delivery: DeliveryClass | 'all',
+  platform: Platform | 'all',
+  orderCategory: OrderCategory | 'all' = 'all',
+  serviceKind: ServiceKind | 'all' = 'all'
+) {
+  let base =
+    delivery === 'real'
+      ? REAL_PEOPLE_CATALOG
+      : delivery === 'supplier'
+        ? SUPPLIER_CATALOG
+        : [...REAL_PEOPLE_CATALOG, ...SUPPLIER_CATALOG]
+  if (platform !== 'all') base = base.filter((p) => p.platform === platform)
+  if (orderCategory !== 'all') base = base.filter((p) => p.order_category === orderCategory)
+  if (serviceKind !== 'all') base = base.filter((p) => p.service_kind === serviceKind)
+  return base
 }
 
 export const CATALOG_COMPARE = {
