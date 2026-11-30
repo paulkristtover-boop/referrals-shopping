@@ -89,7 +89,7 @@ export default function Codes() {
     <div className="page-enter codes-page">
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
         <div>
-          <PageHeader title="Free booking codes" lead="Free codes to engage — then run ads or Earn on the marketplace." />
+          <PageHeader title="Free booking codes" lead="Free engagement tips — not paid delivery, not sure wins." />
 </div>
         <Badge bg="success" className="align-self-start">
           Free · 18+

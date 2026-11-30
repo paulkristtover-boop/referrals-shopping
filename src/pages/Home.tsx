@@ -4,7 +4,7 @@ import Logo from '../components/Logo'
 import { useAuth } from '../contexts/AuthContext'
 import { BRAND, BRAND_TAGLINE, BRAND_SUB, BRAND_AI, TG, IG, IG_HANDLE, CURRENCY_NOTE } from '../lib/brand'
 import { formatMoney } from '../lib/money'
-import { REAL_PEOPLE_CATALOG, PLATFORM_LABEL } from '../lib/catalog'
+import { REAL_PEOPLE_CATALOG, PLATFORM_LABEL, HOW_IT_WORKS } from '../lib/catalog'
 import { REGULAR_PACKAGES, INVESTMENT_PACKAGES, FREE_STARTER_REFS, perReferralNgn } from '../lib/pricing'
 import { FloatBlobs, Reveal, Stagger } from '../components/Animated'
 
@@ -55,7 +55,7 @@ export default function Home() {
             <p className="small opacity-90 mb-2">{BRAND_TAGLINE}</p>
         <h1 className="display-5 fw-bold mb-2">Promote links. Earners complete the tasks.</h1>
         <p className="lead mb-3 opacity-90">
-          {BRAND_SUB} Nigeria-first · wallet in ₦ · real proofs
+          {BRAND_SUB} ₦ wallet · Real people or Supplier · proof-based jobs
         </p>
         <div className="avatar-stack mb-3 justify-content-center justify-content-lg-start">
           <span className="av" title="Members">A</span>

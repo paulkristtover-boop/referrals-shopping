@@ -1,104 +1,121 @@
+import { Card, Col, Row, Alert } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import { Row, Col, Card, Alert } from 'react-bootstrap'
-import { BRAND, TG, IG, IG_HANDLE } from '../lib/brand'
+import { BRAND, IG_HANDLE, TG } from '../lib/brand'
+import { HOW_IT_WORKS, DELIVERY_LABEL, ORDER_CATEGORY_LABEL } from '../lib/catalog'
+import PageHeader from '../components/PageHeader'
 
 export default function Guide() {
   return (
     <div className="page-enter">
-      <h1 className="fw-bold mb-2">How {BRAND} works</h1>
-      <p className="text-muted mb-4">
-        {BRAND} is a <strong>two-sided marketplace</strong>: promoters buy referral volume; earners complete verified tasks on those
-        links. Delivery comes from people on this platform (and optional partners/channels)—not from empty promises.
-      </p>
+      <PageHeader title="How it works" lead={`${BRAND} in plain words — who does what, and how you get results.`} />
 
-      <Alert variant="primary" className="mb-4">
-        <strong>Where do referrals come from?</strong> Earn users take tasks from paid Promote orders (open your link → wait →
-        screenshot proof). Admins approve links; you can confirm proofs; disputes go to admin. Optional push via Telegram / Instagram
-        when available.
+      <Alert variant="light" className="border mb-4">
+        <strong>Two sides</strong>
+        <ul className="mb-0 small mt-2">
+          <li>
+            <strong>Buy</strong> — you pay ₦ for delivery (signups, follows, joins, installs…).
+          </li>
+          <li>
+            <strong>Earn</strong> — people complete the job, upload proof, and get paid from the budget.
+          </li>
+        </ul>
       </Alert>
 
-      <Card className="rs-card rs-card-static mb-4">
-        <Card.Body>
-          <h5 className="fw-bold">What counts as a referral</h5>
-          <p className="mb-2">
-            <strong>Regular packages:</strong> someone <strong>creates an account</strong> using your link. No deposit required.
-          </p>
-          <p className="mb-2">
-            <strong>Investment / deposit packages:</strong> account <strong>plus a deposit</strong> on your offer. Higher price
-            because the action is harder.
-          </p>
-          <p className="mb-0 text-muted">
-            We target roughly <strong>70% active</strong> over about a month where measurable. Below that, open Support with order
-            details for review.
-          </p>
-        </Card.Body>
-      </Card>
+      <h2 className="h5 fw-bold mb-3">Buy in 4 steps</h2>
+      <Row className="g-2 mb-4">
+        {HOW_IT_WORKS.map((s) => (
+          <Col key={s.step} xs={6} md={3}>
+            <Card className="rs-card rs-card-static h-100">
+              <Card.Body className="py-3">
+                <div className="text-muted small">Step {s.step}</div>
+                <div className="fw-bold">{s.title}</div>
+                <p className="small text-muted mb-0">{s.body}</p>
+              </Card.Body>
+            </Card>
+          </Col>
+        ))}
+      </Row>
 
+      <h2 className="h5 fw-bold mb-3">Classification (very important)</h2>
       <Row className="g-3 mb-4">
         <Col md={6}>
-          <Card className="border-primary h-100 rs-card">
-            <Card.Header className="bg-primary text-white">Promote (buy volume)</Card.Header>
+          <Card className="rs-card rs-card-static border-success h-100">
             <Card.Body>
-              <ol className="mb-0">
-                <li>Register and accept terms</li>
-                <li>
-                  Open <strong>Promote</strong> — choose type + how many referrals
-                </li>
-                <li>Paste your referral / site link (optional sample screenshot)</li>
-                <li>Pay with Flutterwave (₦) or crypto (TRX / SOL / TON)</li>
-                <li>Admin approves your link → tasks open for Earn users</li>
-                <li>Confirm proofs under <strong>Proofs</strong>; track delivery on Dashboard</li>
-              </ol>
+              <h3 className="h6 fw-bold text-success">{DELIVERY_LABEL.real}</h3>
+              <p className="small mb-2">Jobs done by people logged into <strong>this</strong> app.</p>
+              <ul className="small mb-0">
+                <li>They open your link or social page</li>
+                <li>They upload a screenshot</li>
+                <li>You / admin approve fair proofs</li>
+                <li>Slower than bots · higher trust</li>
+              </ul>
             </Card.Body>
           </Card>
         </Col>
         <Col md={6}>
-          <Card className="border-success h-100 rs-card">
-            <Card.Header className="bg-success text-white">Earn (supply the actions)</Card.Header>
+          <Card className="rs-card rs-card-static border-secondary h-100">
             <Card.Body>
-              <ol className="mb-0">
-                <li>Register</li>
-                <li>
-                  Open <strong>Earn</strong> and pick a live task from a promoter’s order
-                </li>
-                <li>Open the link, wait the timer, upload a clear screenshot</li>
-                <li>Poster or admin reviews proof → balance is credited</li>
-                <li>
-                  Withdraw from <strong>Wallet</strong> when you hit the minimum
-                </li>
-              </ol>
-              <p className="small text-muted mt-2 mb-0">Without Earn activity, Promote orders cannot fill. Both sides matter.</p>
+              <h3 className="h6 fw-bold">{DELIVERY_LABEL.supplier}</h3>
+              <p className="small mb-2">Outside network (Owlet). Same Buy screen, different class.</p>
+              <ul className="small mb-0">
+                <li>Live rates at checkout</li>
+                <li>Paid from wallet on Growth</li>
+                <li>Not the same people as Earn</li>
+                <li>Use when you want speed / volume</li>
+              </ul>
             </Card.Body>
           </Card>
         </Col>
       </Row>
 
+      <h2 className="h5 fw-bold mb-2">What you can order</h2>
+      <p className="small text-muted mb-2">Categories on the Buy page:</p>
+      <ul className="small mb-4">
+        {Object.entries(ORDER_CATEGORY_LABEL).map(([k, label]) => (
+          <li key={k}>
+            <strong>{label}</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="small text-muted mb-4">
+        Platforms include website links, Instagram, TikTok, YouTube, Telegram, WhatsApp, Facebook, X, Threads, LinkedIn, apps,
+        Audiomack, Spotify, Discord, and more. Each has actions like follow, like, view, join, install, comment…
+      </p>
+
+      <h2 className="h5 fw-bold mb-3">Earn (get paid)</h2>
       <Card className="rs-card rs-card-static mb-4">
         <Card.Body>
-          <h5 className="fw-bold">Delivery timeline</h5>
-          <p className="mb-2">
-            Depends on package size, regular vs deposit, and how many earners are active. Often about <strong>3–12 days</strong>;
-            large or deposit orders can take longer. Status stays visible on your order timeline.
-          </p>
-          <p className="mb-0 text-muted small">
-            Channels ({IG_HANDLE}, Telegram) help announce tasks—they are optional support, not a substitute for the Earn network.
-          </p>
+          <ol className="small mb-0">
+            <li>
+              Open <Link to="/earn">Earn</Link>
+            </li>
+            <li>Pick a live job (only paid, approved orders show)</li>
+            <li>Do the action · wait the timer · upload clear proof</li>
+            <li>When approved, ₦ is added to your balance</li>
+            <li>
+              Withdraw or use <Link to="/bills">Bills</Link> (airtime / data / power)
+            </li>
+          </ol>
         </Card.Body>
       </Card>
 
-      <p className="mb-2">
-        <Link to="/register" className="btn btn-primary me-2">
-          Create account
-        </Link>
-        <Link to="/faq" className="btn btn-outline-secondary me-2">
-          FAQ
-        </Link>
-        <a href={TG} className="btn btn-outline-primary me-2" target="_blank" rel="noreferrer">
+      <h2 className="h5 fw-bold mb-3">Money</h2>
+      <ul className="small mb-4">
+        <li>Budgets and balances are in <strong>₦</strong></li>
+        <li>Buy (real people): Flutterwave card / bank / USSD (crypto optional)</li>
+        <li>Supplier orders: pay from wallet after funding</li>
+        <li>No investment product · no guaranteed profit · not a bank</li>
+      </ul>
+
+      <p className="small text-muted">
+        Free tips: <Link to="/codes">Codes</Link> · Help:{' '}
+        <a href={TG} target="_blank" rel="noreferrer">
           Telegram
-        </a>
-        <a href={IG} className="btn btn-outline-danger" target="_blank" rel="noreferrer">
-          Instagram
-        </a>
+        </a>{' '}
+        · {IG_HANDLE}
+      </p>
+      <p className="small">
+        <Link to="/faq">FAQ</Link> · <Link to="/promote">Buy</Link> · <Link to="/earn">Earn</Link>
       </p>
     </div>
   )

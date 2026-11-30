@@ -179,7 +179,7 @@ export default function Growth() {
 
   return (
     <div className="page-enter">
-      <PageHeader title="Growth · supplier" lead="Supplier / non-real growth (Owlet) · not Earn users · paid from wallet." />
+      <PageHeader title="Growth · supplier" lead="Supplier / non-real only · live Owlet rates · wallet pay · not Earn users." />
 
       <div className="stat-card mb-3">
         <div className="text-muted small">Wallet</div>

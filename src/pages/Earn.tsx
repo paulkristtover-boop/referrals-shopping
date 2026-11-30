@@ -158,7 +158,7 @@ export default function Earn() {
 
   return (
     <div className="page-enter">
-      <PageHeader title="Earn" lead="Pick a live job → wait → upload proof → get ₦" />
+      <PageHeader title="Earn" lead="Only Real-people orders · pick job → proof → get ₦" />
       <p className="text-muted mb-3">
         You supply the actions that fill Promote orders. Open a task link, wait the timer, upload a clear screenshot.
         Poster or admin reviews proof → wallet credit. You cannot earn on your own adverts.

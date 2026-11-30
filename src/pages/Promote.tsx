@@ -735,7 +735,7 @@ export default function Promote() {
 
   return (
     <>
-      <PageHeader title="Buy" lead="Choose Real people or Supplier · pay ₦ · track delivery" />
+      <PageHeader title="Buy" lead="Class → category → platform → action → size · ₦" />
       <p className="text-muted mb-3">
         Pick classification: Real people or Supplier / non-real. No deposit product.
         <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ (Flutterwave default). Crypto optional.
@@ -817,7 +817,7 @@ export default function Promote() {
               <Form.Label className="fw-semibold">4. Action</Form.Label>
               <div className="d-flex flex-wrap gap-1 catalog-chip-row">
                 <Button type="button" size="sm" variant={actionFilter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setActionFilter('all')}>All</Button>
-                {(['referral_signup', 'follow', 'like', 'view', 'join', 'install', 'comment', 'share', 'subscribe', 'repost'] as ServiceKind[]).map((sk) => (
+                {(['referral_signup', 'follow', 'like', 'view', 'join', 'install', 'comment', 'share', 'save', 'subscribe', 'repost', 'story', 'review', 'vote', 'download'] as ServiceKind[]).map((sk) => (
                   <Button key={sk} type="button" size="sm" variant={actionFilter === sk ? 'primary' : 'outline-secondary'} onClick={() => setActionFilter(sk)}>
                     {SERVICE_LABEL[sk]}
                   </Button>

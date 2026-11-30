@@ -1,85 +1,66 @@
+import { Accordion } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import { Accordion, Card } from 'react-bootstrap'
-import { BRAND, TG, IG, IG_HANDLE } from '../lib/brand'
+import { BRAND } from '../lib/brand'
+import PageHeader from '../components/PageHeader'
+
+const ITEMS: { q: string; a: string }[] = [
+  {
+    q: 'What is this app?',
+    a: `${BRAND} lets you pay in ₦ for real people to do clear jobs (sign up on a link, follow, join a group, install an app…). Other users earn by doing those jobs and uploading proof.`,
+  },
+  {
+    q: 'What is “Real people” vs “Supplier / non-real”?',
+    a: 'Real people = users on this app (Earn). Supplier = outside network (Owlet) with live prices. Same Buy screen — pick the class first so you know who delivers.',
+  },
+  {
+    q: 'Is there a signup + deposit package?',
+    a: 'No. We only sell clear actions (signups, follows, joins, installs, etc.). Deposit-style products were removed to keep orders simple and fair.',
+  },
+  {
+    q: 'How do I buy?',
+    a: 'Open Buy → choose Real or Supplier → category → platform → action → package → pay. Real orders go live on Earn after payment and a quick review.',
+  },
+  {
+    q: 'How do I earn?',
+    a: 'Open Earn → take a live job → complete it → wait the timer → upload a clear screenshot → get ₦ when approved. Then withdraw or buy airtime under Bills.',
+  },
+  {
+    q: 'Why was my proof rejected?',
+    a: 'Usually unclear screenshot, wrong account, self-referral, or task not really done. Read the job text and show the final result clearly.',
+  },
+  {
+    q: 'How long does delivery take?',
+    a: 'Real people: depends on package size and how many earners are active (often days, not minutes). Supplier: follows the outside network speed.',
+  },
+  {
+    q: 'What platforms can I order for?',
+    a: 'Website links plus Instagram, TikTok, YouTube, Telegram, WhatsApp, Facebook, X, Threads, LinkedIn, apps, Audiomack, Spotify, Discord, and more as listed on Buy.',
+  },
+  {
+    q: 'What about Growth and Bills?',
+    a: 'Growth is supplier checkout (wallet). Bills is airtime, data, and power from your balance. Neither replaces Earn jobs.',
+  },
+  {
+    q: 'Is this an investment or loan app?',
+    a: 'No. You buy delivery or earn from tasks. No guaranteed returns, no interest product, no debt sales.',
+  },
+]
 
 export default function Faq() {
-  const items = [
-    {
-      q: 'Do I get a tax invoice?',
-      a: 'Yes. Open Receipts for net, tax, and total in ₦, then print a tax invoice. Supplier tax details come from platform settings. Tax rules vary by country — this is a payment record, not personalised tax advice.',
-    },
-
-    {
-      q: `How does ${BRAND} get referrals for my link?`,
-      a: 'We run a two-sided marketplace. When you pay for a Promote package, your link becomes Earn tasks. Users on this platform open your link, wait the timer, and submit a screenshot. You (the poster) can confirm proofs; admin handles disputes and approves links. We may also highlight offers on Telegram/Instagram when those channels are active. Delivery speed depends on earner activity—not on a fixed “bot” push.',
-    },
-    {
-      q: 'What if you have few earners?',
-      a: 'Orders fill only as tasks are completed. Large packages take longer when Earn supply is low. Check order status on Dashboard; Support can clarify capacity. We do not invent numbers—proofs and delivery counts are the record.',
-    },
-    {
-      q: 'Regular vs investment / deposit packages?',
-      a: 'Regular: the referred person signs up via your link (no deposit). Investment/deposit: they must sign up and deposit on your offer. Deposit tasks cost more and usually fill slower.',
-    },
-    {
-      q: 'After I pay, how long until referrals arrive?',
-      a: 'Often about 3–12 days, depending on package size and type. Deposit orders and very large volumes can take longer. Your order timeline shows payment → approval → delivery progress.',
-    },
-    {
-      q: 'Is there a free trial?',
-      a: 'One-time Free Starter: 50 regular referrals per account. No free deposit packages. Unlimited free trials were removed because of abuse.',
-    },
-    {
-      q: 'Refund / active-referral condition?',
-      a: 'We aim for about 70% of ordered referrals to stay active for roughly a month where that can be checked. If the active rate is clearly lower, open Support with order info and anything admin asks for. Outcomes are case-by-case after review.',
-    },
-    {
-      q: 'How do I pay?',
-      a: 'Flutterwave in Naira (card, bank, USSD) or crypto (TRX, SOL, TON). Flutterwave payments are verified on our servers. Crypto orders use a unique amount window—submit the tx hash when asked.',
-    },
-    {
-      q: 'What do earners do?',
-      a: 'Open a task from Earn, visit the promoter’s link, wait the required time, upload a clear screenshot. You cannot earn on your own adverts. Balance is credited after poster or admin approval; withdraw from Wallet.',
-    },
-    {
-      q: 'How do invite codes work?',
-      a: 'Each account has an invite code and link under Invite. When someone registers with your code, they are linked to you.',
-    },
-    {
-      q: 'Customer service?',
-      a: `Use Support on the site for tickets. Announcements: Telegram and Instagram (${IG_HANDLE}).`,
-    },
-  ]
-
   return (
     <div className="page-enter">
-      <h1 className="fw-bold mb-2">FAQ</h1>
-      <p className="text-muted mb-4">
-        Honest answers about how {BRAND} delivers referrals through Promote + Earn.
-      </p>
-      <Card className="rs-card rs-card-static">
-        <Card.Body>
-          <Accordion alwaysOpen>
-            {items.map((item, i) => (
-              <Accordion.Item eventKey={String(i)} key={item.q}>
-                <Accordion.Header>{item.q}</Accordion.Header>
-                <Accordion.Body className="text-muted">{item.a}</Accordion.Body>
-              </Accordion.Item>
-            ))}
-          </Accordion>
-        </Card.Body>
-      </Card>
-      <p className="mt-3 small">
-        Still need help? <Link to="/support">Open a support ticket</Link> or{' '}
-        <a href={TG} target="_blank" rel="noreferrer">
-          Telegram
-        </a>
-        {' · '}
-        <a href={IG} target="_blank" rel="noreferrer">
-          {IG_HANDLE}
-        </a>
-        {' · '}
-        <Link to="/guide">Full guide</Link>.
+      <PageHeader title="FAQ" lead="Short answers — full walkthrough on the Guide page." />
+      <Accordion alwaysOpen className="mb-4">
+        {ITEMS.map((item, i) => (
+          <Accordion.Item eventKey={String(i)} key={item.q}>
+            <Accordion.Header>{item.q}</Accordion.Header>
+            <Accordion.Body className="small">{item.a}</Accordion.Body>
+          </Accordion.Item>
+        ))}
+      </Accordion>
+      <p className="small">
+        <Link to="/guide">How it works</Link> · <Link to="/promote">Buy</Link> · <Link to="/earn">Earn</Link> ·{' '}
+        <Link to="/support">Support</Link>
       </p>
     </div>
   )
