@@ -211,7 +211,8 @@ export default function Account() {
       <PageHeader
         title={personalGreeting({ username: profile?.username, full_name: profile?.full_name })}
         lead={greetingSubtitle()}
-      />
+        actions={
+          <Button as={Link} to="/guide" variant="outline-secondary" size="sm">
             Guide
           </Button>
         }
