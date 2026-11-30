@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Button, Card, Form, Nav, Spinner, Badge, Table } from 'react-bootstrap'
+import { Alert, Button, Card, Col, Form, Row, Spinner, Badge } from 'react-bootstrap'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { formatMoney } from '../lib/money'
@@ -11,27 +11,35 @@ type Cat = 'airtime' | 'data' | 'electricity' | 'cable'
 
 type Biller = { code: string; name: string; category: Cat; hint?: string }
 
-/** Common NG products — codes must match Flutterwave bill types on your account */
 const BILLERS: Biller[] = [
-  { code: 'AIRTIME', name: 'Any network airtime', category: 'airtime', hint: 'MTN, Glo, Airtel, 9mobile' },
-  { code: 'MTN', name: 'MTN airtime', category: 'airtime' },
-  { code: 'GLO', name: 'Glo airtime', category: 'airtime' },
-  { code: 'AIRTEL', name: 'Airtel airtime', category: 'airtime' },
-  { code: '9MOBILE', name: '9mobile airtime', category: 'airtime' },
+  { code: 'AIRTIME', name: 'Any network', category: 'airtime', hint: 'MTN, Glo, Airtel, 9mobile' },
+  { code: 'MTN', name: 'MTN', category: 'airtime' },
+  { code: 'GLO', name: 'Glo', category: 'airtime' },
+  { code: 'AIRTEL', name: 'Airtel', category: 'airtime' },
+  { code: '9MOBILE', name: '9mobile', category: 'airtime' },
   { code: 'MTN_DATA', name: 'MTN data', category: 'data' },
   { code: 'GLO_DATA', name: 'Glo data', category: 'data' },
   { code: 'AIRTEL_DATA', name: 'Airtel data', category: 'data' },
   { code: '9MOBILE_DATA', name: '9mobile data', category: 'data' },
-  { code: 'IKEDC', name: 'IKEDC (Ikeja electric)', category: 'electricity', hint: 'Meter number' },
-  { code: 'EKEDC', name: 'EKEDC (Eko electric)', category: 'electricity', hint: 'Meter number' },
-  { code: 'AEDC', name: 'AEDC (Abuja electric)', category: 'electricity', hint: 'Meter number' },
+  { code: 'IKEDC', name: 'IKEDC (Ikeja)', category: 'electricity', hint: 'Meter number' },
+  { code: 'EKEDC', name: 'EKEDC (Eko)', category: 'electricity', hint: 'Meter number' },
+  { code: 'AEDC', name: 'AEDC (Abuja)', category: 'electricity', hint: 'Meter number' },
   { code: 'PHED', name: 'PHED (Port Harcourt)', category: 'electricity', hint: 'Meter number' },
+  { code: 'JED', name: 'JED (Jos)', category: 'electricity', hint: 'Meter number' },
+  { code: 'KEDCO', name: 'KEDCO (Kano)', category: 'electricity', hint: 'Meter number' },
   { code: 'DSTV', name: 'DStv', category: 'cable', hint: 'Smartcard number' },
   { code: 'GOTV', name: 'GOtv', category: 'cable', hint: 'Smartcard number' },
   { code: 'STARTIMES', name: 'StarTimes', category: 'cable', hint: 'Smartcard number' },
 ]
 
-const QUICK_AIRTIME = [100, 200, 500, 1000, 2000]
+const TABS: { id: Cat; label: string; icon: string }[] = [
+  { id: 'airtime', label: 'Airtime', icon: 'bi-phone' },
+  { id: 'data', label: 'Data', icon: 'bi-wifi' },
+  { id: 'electricity', label: 'Power', icon: 'bi-lightning-charge' },
+  { id: 'cable', label: 'TV', icon: 'bi-tv' },
+]
+
+const QUICK = [100, 200, 500, 1000, 2000, 5000]
 
 export default function Bills() {
   const { user, profile, refreshProfile } = useAuth() as {
@@ -49,8 +57,16 @@ export default function Bills() {
   const [err, setErr] = useState<string | null>(null)
   const [history, setHistory] = useState<Record<string, unknown>[]>([])
 
-  const list = BILLERS.filter((b) => b.category === tab)
   const bal = Number(profile?.balance || 0)
+  const list = useMemo(() => BILLERS.filter((b) => b.category === tab), [tab])
+  const selected = list.find((b) => b.code === biller) || list[0]
+  const amt = Number(amount) || 0
+
+  useEffect(() => {
+    if (list.length && !list.some((b) => b.code === biller)) {
+      setBiller(list[0].code)
+    }
+  }, [tab, list, biller])
 
   const loadHistory = async () => {
     if (!user) return
@@ -67,10 +83,11 @@ export default function Bills() {
     void loadHistory()
   }, [user?.id])
 
-  useEffect(() => {
-    const first = BILLERS.find((b) => b.category === tab)
-    if (first) setBiller(first.code)
-  }, [tab])
+  const customerLabel =
+    tab === 'airtime' || tab === 'data' ? 'Phone number' : tab === 'electricity' ? 'Meter number' : 'Smartcard number'
+
+  const customerPlaceholder =
+    tab === 'airtime' || tab === 'data' ? '080XXXXXXXX' : tab === 'electricity' ? 'Meter / account no.' : 'Smartcard no.'
 
   const pay = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -80,59 +97,44 @@ export default function Bills() {
       setErr('Login required')
       return
     }
-    const amt = Math.round(Number(amount))
-    if (!Number.isFinite(amt) || amt < 50) {
+    if (!customer.trim()) {
+      setErr(`Enter ${customerLabel.toLowerCase()}`)
+      return
+    }
+    if (amt < 50) {
       setErr('Minimum ₦50')
       return
     }
     if (amt > bal) {
-      setErr('Insufficient wallet balance — earn or wait for proofs')
+      setErr('Insufficient balance — fund wallet first')
       return
     }
-    const phone = customer.trim()
-    if (phone.length < 6) {
-      setErr(tab === 'airtime' || tab === 'data' ? 'Enter a valid phone number' : 'Enter meter / smartcard number')
-      return
-    }
-
     setBusy(true)
     try {
-      const b = BILLERS.find((x) => x.code === biller)
-      const { data: orderId, error: debitErr } = await supabase.rpc('debit_for_bill', {
-        p_category: tab,
-        p_biller_code: biller,
-        p_biller_name: b?.name || biller,
-        p_customer: phone,
-        p_amount: amt,
-      })
-      if (debitErr) throw new Error(debitErr.message)
-
       const { data: sess } = await supabase.auth.getSession()
       const token = sess.session?.access_token
       if (!token) throw new Error('Session expired — login again')
-
       const res = await fetch('/api/payments/bills-pay', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ orderId }),
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          type: tab,
+          biller_code: biller,
+          customer: customer.trim(),
+          amount: amt,
+        }),
       })
       const j = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(j.error || 'Bill payment failed')
-
-      setMsg(`Success — ${formatMoney(amt)} · ref ${j.reference || ''}`)
-      toast.success('Bill paid')
+      if (!res.ok) throw new Error(j.error || j.message || 'Payment failed')
+      setMsg(j.message || 'Bill submitted')
+      toast.success('Bill order placed')
       setCustomer('')
       await refreshProfile?.()
       await loadHistory()
-    } catch (ex) {
-      const m = ex instanceof Error ? ex.message : 'Failed'
+    } catch (e: unknown) {
+      const m = e instanceof Error ? e.message : 'Failed'
       setErr(m)
       toast.error(m)
-      await refreshProfile?.()
-      await loadHistory()
     } finally {
       setBusy(false)
     }
@@ -141,156 +143,168 @@ export default function Bills() {
   if (!user) {
     return (
       <div className="page-enter">
-        <p>
-          <Link to="/login">Login</Link> to buy airtime, data, or pay bills from your wallet.
-        </p>
+        <PageHeader title="Bills" lead="Airtime, data, power, and TV from your wallet." />
+        <Alert variant="info">
+          <Link to="/login">Login</Link> to pay bills from your balance.
+        </Alert>
       </div>
     )
   }
 
   return (
-    <div className="page-enter">
-      <PageHeader title="Bills" lead="Airtime, data, electricity, cable — paid from wallet balance." />
+    <div className="page-enter bills-page">
+      <PageHeader
+        title="Bills"
+        lead="Pay from wallet balance · Nigeria networks"
+        actions={
+          <div className="bills-balance-pill">
+            <span className="small text-muted">Balance</span>
+            <strong className="text-success">{formatMoney(bal)}</strong>
+            <Link to="/wallet" className="btn btn-sm btn-outline-primary">
+              Fund
+            </Link>
+          </div>
+        }
+      />
 
-      <div className="stat-card mb-3">
-        <div className="text-muted small">Wallet</div>
-        <div className="stat-value">{formatMoney(bal)}</div>
-        <Link to="/wallet" className="small">
-          Withdrawals →
-        </Link>
-      </div>
-
-      {msg && (
-        <Alert variant="success" dismissible onClose={() => setMsg(null)}>
-          {msg}
-        </Alert>
-      )}
       {err && (
         <Alert variant="danger" dismissible onClose={() => setErr(null)}>
           {err}
         </Alert>
       )}
-
-      <Nav variant="pills" className="bills-tabs mb-3 flex-nowrap overflow-auto">
-        {(
-          [
-            ['airtime', 'Airtime'],
-            ['data', 'Data'],
-            ['electricity', 'Power'],
-            ['cable', 'Cable'],
-          ] as [Cat, string][]
-        ).map(([k, label]) => (
-          <Nav.Item key={k}>
-            <Nav.Link active={tab === k} onClick={() => setTab(k)}>
-              {label}
-            </Nav.Link>
-          </Nav.Item>
-        ))}
-      </Nav>
-
-      <Card className="rs-card rs-card-static mb-4">
-        <Card.Body>
-          <Form onSubmit={(e) => void pay(e)}>
-            <Form.Group className="mb-3">
-              <Form.Label>Provider</Form.Label>
-              <Form.Select value={biller} onChange={(e) => setBiller(e.target.value)}>
-                {list.map((b) => (
-                  <option key={b.code} value={b.code}>
-                    {b.name}
-                  </option>
-                ))}
-              </Form.Select>
-              {list.find((b) => b.code === biller)?.hint && (
-                <Form.Text className="text-muted">{list.find((b) => b.code === biller)?.hint}</Form.Text>
-              )}
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>
-                {tab === 'airtime' || tab === 'data' ? 'Phone number' : tab === 'cable' ? 'Smartcard' : 'Meter number'}
-              </Form.Label>
-              <Form.Control
-                value={customer}
-                onChange={(e) => setCustomer(e.target.value)}
-                placeholder={tab === 'airtime' || tab === 'data' ? '0801 234 5678' : 'Number on bill / meter'}
-                required
-                inputMode={tab === 'airtime' || tab === 'data' ? 'tel' : 'text'}
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>Amount (₦)</Form.Label>
-              {(tab === 'airtime' || tab === 'data') && (
-                <div className="d-flex flex-wrap gap-1 mb-2">
-                  {QUICK_AIRTIME.map((n) => (
-                    <Button key={n} type="button" size="sm" variant={amount === String(n) ? 'primary' : 'outline-secondary'} onClick={() => setAmount(String(n))}>
-                      ₦{n}
-                    </Button>
-                  ))}
-                </div>
-              )}
-              <Form.Control
-                type="number"
-                min={50}
-                step={1}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-              />
-              <Form.Text className="text-muted">Min ₦50 · debited from wallet</Form.Text>
-            </Form.Group>
-
-            <Button type="submit" disabled={busy || bal < 50} className="w-100">
-              {busy ? (
-                <>
-                  <Spinner size="sm" className="me-1" /> Paying…
-                </>
-              ) : (
-                `Pay ${formatMoney(Math.round(Number(amount) || 0))}`
-              )}
-            </Button>
-          </Form>
-          <p className="small text-muted mt-3 mb-0">
-            Uses Flutterwave Bills. Provider codes must be enabled on your FLW account. Failed pays refund the wallet when possible.
-          </p>
-        </Card.Body>
-      </Card>
-
-      <h2 className="h6 fw-bold">Recent</h2>
-      {history.length === 0 ? (
-        <p className="small text-muted">No bills yet.</p>
-      ) : (
-        <Table size="sm" responsive className="rs-card">
-          <thead>
-            <tr>
-              <th>What</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>When</th>
-            </tr>
-          </thead>
-          <tbody>
-            {history.map((h) => (
-              <tr key={String(h.id)}>
-                <td className="small">
-                  {String(h.biller_name || h.biller_code)} · {String(h.customer)}
-                </td>
-                <td className="small">{formatMoney(h.amount || 0)}</td>
-                <td>
-                  <Badge
-                    bg={
-                      h.status === 'success' ? 'success' : h.status === 'pending' ? 'warning' : h.status === 'refunded' ? 'secondary' : 'danger'
-                    }
-                  >
-                    {String(h.status)}
-                  </Badge>
-                </td>
-                <td className="small">{h.created_at ? new Date(String(h.created_at)).toLocaleString() : ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+      {msg && (
+        <Alert variant="success" dismissible onClose={() => setMsg(null)}>
+          {msg}
+        </Alert>
       )}
+
+      <div className="bills-tabs mb-3" role="tablist">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            className={`bills-tab ${tab === t.id ? 'active' : ''}`}
+            onClick={() => setTab(t.id)}
+          >
+            <i className={`bi ${t.icon}`} />
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <Row className="g-3">
+        <Col xs={12} lg={7}>
+          <Card className="rs-card rs-card-static bills-form-card">
+            <Card.Body>
+              <Form onSubmit={pay} className="bills-form">
+                <Form.Group className="mb-3">
+                  <Form.Label className="fw-semibold">Provider</Form.Label>
+                  <div className="biller-chip-grid">
+                    {list.map((b) => (
+                      <button
+                        key={b.code}
+                        type="button"
+                        className={`biller-chip ${biller === b.code ? 'active' : ''}`}
+                        onClick={() => setBiller(b.code)}
+                      >
+                        {b.name}
+                      </button>
+                    ))}
+                  </div>
+                  {selected?.hint && <Form.Text className="text-muted">{selected.hint}</Form.Text>}
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label className="fw-semibold">{customerLabel}</Form.Label>
+                  <Form.Control
+                    value={customer}
+                    onChange={(e) => setCustomer(e.target.value)}
+                    placeholder={customerPlaceholder}
+                    inputMode={tab === 'airtime' || tab === 'data' ? 'tel' : 'text'}
+                    autoComplete="tel"
+                    size="lg"
+                    className="bills-input"
+                  />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label className="fw-semibold">Amount (₦)</Form.Label>
+                  <Form.Control
+                    type="number"
+                    min={50}
+                    step={50}
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    size="lg"
+                    className="bills-input"
+                  />
+                  <div className="quick-amt-row mt-2">
+                    {QUICK.map((q) => (
+                      <button key={q} type="button" className={`quick-amt ${Number(amount) === q ? 'active' : ''}`} onClick={() => setAmount(String(q))}>
+                        ₦{q.toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+                </Form.Group>
+
+                <div className="bills-summary mb-3">
+                  <div>
+                    <span className="text-muted small">You pay</span>
+                    <div className="fs-4 fw-bold text-primary">{formatMoney(amt)}</div>
+                  </div>
+                  <div className="text-end">
+                    <span className="text-muted small">After</span>
+                    <div className="fw-semibold">{formatMoney(Math.max(0, bal - amt))}</div>
+                  </div>
+                </div>
+
+                <Button type="submit" size="lg" className="w-100" disabled={busy || amt < 50 || amt > bal}>
+                  {busy ? (
+                    <>
+                      <Spinner size="sm" className="me-2" /> Paying…
+                    </>
+                  ) : (
+                    <>Pay {formatMoney(amt)}</>
+                  )}
+                </Button>
+                <p className="small text-muted text-center mt-2 mb-0">Debited from wallet · not a loan</p>
+              </Form>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} lg={5}>
+          <h2 className="h6 fw-bold mb-2">Recent bills</h2>
+          {history.length === 0 ? (
+            <Card className="rs-card rs-card-static">
+              <Card.Body className="text-muted small py-4 text-center">No bills yet</Card.Body>
+            </Card>
+          ) : (
+            <div className="bills-history">
+              {history.map((o) => (
+                <Card key={String(o.id)} className="rs-card rs-card-static mb-2">
+                  <Card.Body className="py-2 px-3">
+                    <div className="d-flex justify-content-between gap-2">
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-truncate">{String(o.biller_code || o.type || 'Bill')}</div>
+                        <div className="small text-muted text-truncate">{String(o.customer || '')}</div>
+                      </div>
+                      <div className="text-end flex-shrink-0">
+                        <div className="fw-semibold">{formatMoney(o.amount || 0)}</div>
+                        <Badge bg={o.status === 'success' || o.status === 'successful' ? 'success' : o.status === 'failed' ? 'danger' : 'secondary'}>
+                          {String(o.status || 'pending')}
+                        </Badge>
+                      </div>
+                    </div>
+                  </Card.Body>
+                </Card>
+              ))}
+            </div>
+          )}
+        </Col>
+      </Row>
     </div>
   )
 }

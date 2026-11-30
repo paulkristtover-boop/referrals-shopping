@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Alert, Badge, Button, Card, Form, Spinner, Table } from 'react-bootstrap'
+import { Alert, Badge, Button, Card, Col, Form, Row, Spinner } from 'react-bootstrap'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { formatMoney } from '../lib/money'
@@ -33,6 +33,8 @@ async function api(body: Record<string, unknown>) {
   return j
 }
 
+const QUICK_Q = ['instagram', 'tiktok', 'youtube', 'telegram', 'facebook', 'twitter']
+
 export default function Growth() {
   const { user, profile, refreshProfile } = useAuth() as {
     user: { id: string } | null
@@ -52,6 +54,7 @@ export default function Growth() {
   const [price, setPrice] = useState(0)
   const [busy, setBusy] = useState(false)
   const [orders, setOrders] = useState<Record<string, unknown>[]>([])
+  const [view, setView] = useState<'shop' | 'orders'>('shop')
 
   const bal = Number(profile?.balance || 0)
 
@@ -72,64 +75,80 @@ export default function Growth() {
 
   useEffect(() => {
     const qq = params.get('q')
-    if (qq) {
-      setQ(qq)
-      // user can press Search; optional auto
-    }
+    if (qq) setQ(qq)
   }, [params])
 
-  useEffect(() => {
-    if (!pick) {
-      setPrice(0)
-      return
-    }
-    const quantity = Number(qty) || 0
-    void api({ action: 'quote', rate: pick.rate, quantity })
-      .then((j) => setPrice(Number(j.price_ngn) || 0))
-      .catch(() => setPrice(0))
-  }, [pick, qty])
-
-  const search = async () => {
-    setErr(null)
+  const search = async (query?: string) => {
+    const term = (query ?? q).trim()
+    if (!term) return
     setLoading(true)
+    setErr(null)
+    setPick(null)
     try {
-      const j = await api({ action: 'services', q, limit: 60 })
-      setServices((j.services as Svc[]) || [])
-      if (!(j.services as Svc[])?.length) setErr('No services match — try instagram, tiktok, nigeria, sabi')
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed')
+      const j = await api({ action: 'services', q: term, limit: 40 })
+      const list = (j.services || j.data || []) as Svc[]
+      setServices(Array.isArray(list) ? list : [])
+      if (!list?.length) setErr('No services for that search — try another platform keyword.')
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Search failed')
       setServices([])
     } finally {
       setLoading(false)
     }
   }
 
+  useEffect(() => {
+    if (params.get('q')) void search(params.get('q') || undefined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const quote = async (svc: Svc, quantity: number) => {
+    try {
+      const j = await api({ action: 'quote', service: svc.service, quantity })
+      setPrice(Number(j.price_ngn || j.price || svc.sample_price_ngn || 0))
+    } catch {
+      const per = Number(svc.price_per_1000_ngn || svc.rate || 0)
+      setPrice(per > 0 ? Math.ceil((per * quantity) / 1000) : Number(svc.sample_price_ngn || 0))
+    }
+  }
+
+  const selectSvc = (svc: Svc) => {
+    setPick(svc)
+    const min = Number(svc.min) || 10
+    setQty(String(min))
+    void quote(svc, min)
+  }
+
+  const onQty = (v: string) => {
+    setQty(v)
+    const n = Number(v) || 0
+    if (pick && n > 0) void quote(pick, n)
+  }
+
   const order = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!pick) return
+    if (!pick || !user) return
+    setBusy(true)
     setErr(null)
     setMsg(null)
-    setBusy(true)
     try {
       const j = await api({
         action: 'order',
         service: pick.service,
-        service_name: pick.name,
         link: link.trim(),
         quantity: Number(qty),
-        rate: pick.rate,
       })
-      setMsg(`Ordered · paid ${formatMoney(j.paid_ngn)} · #${j.owlet_order_id}`)
-      toast.success('Growth order placed')
+      setMsg(`Ordered · paid ${formatMoney(j.paid_ngn)} · #${j.network_order_id || j.owlet_order_id || j.order}`)
+      toast.success('Order placed')
       setLink('')
       setPick(null)
       await refreshProfile?.()
       await loadOrders()
-    } catch (ex) {
-      const m = ex instanceof Error ? ex.message : 'Failed'
+      setView('orders')
+    } catch (e: unknown) {
+      const m = e instanceof Error ? e.message : 'Order failed'
       setErr(m)
       toast.error(m)
-      await refreshProfile?.()
     } finally {
       setBusy(false)
     }
@@ -137,221 +156,291 @@ export default function Growth() {
 
   const refreshStatus = async (id: string) => {
     try {
-      await api({ action: 'status', id })
+      await api({ action: 'status', order_id: id })
       await loadOrders()
       toast.success('Status updated')
-    } catch (e) {
+    } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : 'Status failed')
-    }
-  }
-
-  const cancelOrder = async (id: string) => {
-    if (!confirm('Cancel this order?')) return
-    try {
-      await api({ action: 'cancel', id })
-      await refreshProfile?.()
-      await loadOrders()
-      toast.success('Cancel requested')
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Cancel failed')
     }
   }
 
   const refillOrder = async (id: string) => {
     try {
-      await api({ action: 'refill', id })
+      await api({ action: 'refill', order_id: id })
       await loadOrders()
       toast.success('Refill requested')
-    } catch (e) {
+    } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : 'Refill failed')
     }
   }
 
+  const cancelOrder = async (id: string) => {
+    try {
+      await api({ action: 'cancel', order_id: id })
+      await loadOrders()
+      toast.success('Cancel requested')
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'Cancel failed')
+    }
+  }
+
+  const filtered = useMemo(() => services, [services])
+
   if (!user) {
     return (
       <div className="page-enter">
-        <p>
-          <Link to="/login">Login</Link> to order growth services.
-        </p>
+        <PageHeader title="Growth" lead="Supplier / non-real delivery · live network rates." />
+        <Alert variant="info">
+          <Link to="/login">Login</Link> to order from the partner network.
+        </Alert>
       </div>
     )
   }
 
   return (
-    <div className="page-enter">
-      <PageHeader title="Growth" lead="Supplier / non-real only. Live network rates, pay from wallet. Not Earn users." />
+    <div className="page-enter growth-page">
+      <PageHeader
+        title="Growth"
+        lead="Supplier / non-real only. Live network rates, pay from wallet. Not Earn users."
+        actions={
+          <div className="bills-balance-pill">
+            <span className="small text-muted">Balance</span>
+            <strong className="text-success">{formatMoney(bal)}</strong>
+            <Link to="/wallet" className="btn btn-sm btn-outline-primary">
+              Fund
+            </Link>
+          </div>
+        }
+      />
 
-      <div className="stat-card mb-3">
-        <div className="text-muted small">Wallet</div>
-        <div className="stat-value">{formatMoney(bal)}</div>
-        <Link to="/account" className="small">
-          Account →
-        </Link>
+      <div className="bills-tabs mb-3">
+        <button type="button" className={`bills-tab ${view === 'shop' ? 'active' : ''}`} onClick={() => setView('shop')}>
+          <i className="bi bi-shop" />
+          <span>Shop</span>
+        </button>
+        <button type="button" className={`bills-tab ${view === 'orders' ? 'active' : ''}`} onClick={() => setView('orders')}>
+          <i className="bi bi-receipt" />
+          <span>Orders ({orders.length})</span>
+        </button>
       </div>
 
-      {msg && (
-        <Alert variant="success" dismissible onClose={() => setMsg(null)}>
-          {msg}
-        </Alert>
-      )}
       {err && (
         <Alert variant="danger" dismissible onClose={() => setErr(null)}>
           {err}
         </Alert>
       )}
+      {msg && (
+        <Alert variant="success" dismissible onClose={() => setMsg(null)}>
+          {msg}
+        </Alert>
+      )}
 
-      <Card className="rs-card rs-card-static mb-3">
-        <Card.Body>
-          <Form
-            className="d-flex flex-wrap gap-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void search()
-            }}
-          >
-            <Form.Control
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search: instagram, tiktok, nigeria, sabi…"
-              style={{ maxWidth: 280 }}
-            />
-            <Button type="submit" disabled={loading}>
-              {loading ? <Spinner size="sm" /> : 'Search'}
-            </Button>
-          </Form>
-        </Card.Body>
-      </Card>
-
-      {services.length > 0 && (
-        <div className="table-responsive mb-4">
-          <Table size="sm" hover className="rs-card">
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>From ₦</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {services.map((s) => (
-                <tr key={String(s.service)}>
-                  <td className="small">
-                    <div className="fw-semibold">{s.name}</div>
-                    <span className="text-muted">
-                      {s.category} · min {s.min}
-                    </span>
-                  </td>
-                  <td className="small">{formatMoney(s.sample_price_ngn || s.price_per_1000_ngn || 0)}</td>
-                  <td>
-                    <Button size="sm" variant="outline-primary" onClick={() => {
-                      setPick(s)
-                      setQty(String(s.min || 100))
-                    }}>
-                      Select
+      {view === 'shop' && (
+        <Row className="g-3">
+          <Col xs={12} lg={pick ? 6 : 12}>
+            <Card className="rs-card rs-card-static mb-0">
+              <Card.Body>
+                <Form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void search()
+                  }}
+                  className="growth-search"
+                >
+                  <Form.Label className="fw-semibold">Search services</Form.Label>
+                  <div className="d-flex flex-column flex-sm-row gap-2">
+                    <Form.Control
+                      value={q}
+                      onChange={(e) => setQ(e.target.value)}
+                      placeholder="e.g. instagram follow, tiktok view"
+                      size="lg"
+                      className="bills-input"
+                    />
+                    <Button type="submit" size="lg" disabled={loading} className="flex-shrink-0">
+                      {loading ? <Spinner size="sm" /> : 'Search'}
                     </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      )}
-
-      {pick && (
-        <Card className="rs-card rs-card-static mb-4 border-primary">
-          <Card.Body>
-            <h2 className="h6 fw-bold">{pick.name}</h2>
-            <Form onSubmit={(e) => void order(e)}>
-              <Form.Group className="mb-2">
-                <Form.Label className="small">Link</Form.Label>
-                <Form.Control value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" required />
-              </Form.Group>
-              <Form.Group className="mb-2">
-                <Form.Label className="small">Quantity</Form.Label>
-                <Form.Control
-                  type="number"
-                  min={Number(pick.min) || 1}
-                  max={Number(pick.max) || undefined}
-                  value={qty}
-                  onChange={(e) => setQty(e.target.value)}
-                  required
-                />
-              </Form.Group>
-              <p className="mb-2">
-                You pay <strong>{formatMoney(price)}</strong>
-                {price > bal && <span className="text-danger small ms-2">Insufficient balance</span>}
-              </p>
-              <div className="d-flex gap-2">
-                <Button type="submit" disabled={busy || price > bal || price < 50}>
-                  {busy ? 'Ordering…' : 'Pay from wallet'}
-                </Button>
-                <Button type="button" variant="outline-secondary" onClick={() => setPick(null)}>
-                  Cancel
-                </Button>
-              </div>
-            </Form>
-          </Card.Body>
-        </Card>
-      )}
-
-      <h2 className="h6 fw-bold">My growth orders</h2>
-      {orders.length === 0 ? (
-        <p className="small text-muted">None yet.</p>
-      ) : (
-        <div className="d-flex flex-column gap-2">
-          {orders.map((o) => {
-            const proofs = Array.isArray(o.proofs) ? (o.proofs as { key?: string; value?: unknown }[]) : []
-            return (
-              <Card key={String(o.id)} className="rs-card rs-card-static">
-                <Card.Body className="py-2">
-                  <div className="d-flex flex-wrap justify-content-between gap-2">
-                    <div className="min-w-0">
-                      <div className="fw-semibold text-truncate">{String(o.service_name || o.service_id)}</div>
-                      <div className="small text-muted text-truncate">{String(o.link)}</div>
-                      <div className="small">
-                        x{String(o.quantity)} · {formatMoney(o.user_paid_ngn || 0)} ·{' '}
-                        <Badge bg={o.status === 'completed' ? 'success' : o.status === 'failed' || o.status === 'canceled' ? 'secondary' : 'primary'}>
-                          {String(o.status)}
-                        </Badge>
-                        {o.owlet_status ? <span className="text-muted"> · {String(o.owlet_status)}</span> : null}
-                      </div>
-                      {proofs.length > 0 && (
-                        <ul className="small mb-0 mt-1">
-                          {proofs.slice(0, 4).map((p, i) => (
-                            <li key={i}>
-                              {p.key ? `${p.key}: ` : ''}
-                              {typeof p.value === 'string' && String(p.value).startsWith('http') ? (
-                                <a href={String(p.value)} target="_blank" rel="noreferrer">
-                                  proof
-                                </a>
-                              ) : (
-                                String(p.value)
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    <div className="d-flex flex-wrap gap-1 align-items-start">
-                      <Button size="sm" variant="outline-secondary" onClick={() => void refreshStatus(String(o.id))}>
-                        Status
-                      </Button>
-                      {o.status === 'completed' || o.status === 'partial' ? (
-                        <Button size="sm" variant="outline-primary" onClick={() => void refillOrder(String(o.id))}>
-                          Refill
-                        </Button>
-                      ) : null}
-                      {o.status === 'processing' || o.status === 'pending' ? (
-                        <Button size="sm" variant="outline-danger" onClick={() => void cancelOrder(String(o.id))}>
-                          Cancel
-                        </Button>
-                      ) : null}
-                    </div>
                   </div>
+                  <div className="quick-amt-row mt-2">
+                    {QUICK_Q.map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        className={`quick-amt ${q === k ? 'active' : ''}`}
+                        onClick={() => {
+                          setQ(k)
+                          void search(k)
+                        }}
+                      >
+                        {k}
+                      </button>
+                    ))}
+                  </div>
+                </Form>
+
+                <div className="growth-svc-list mt-3">
+                  {loading && (
+                    <div className="text-center py-4">
+                      <Spinner />
+                    </div>
+                  )}
+                  {!loading && filtered.length === 0 && <p className="small text-muted mb-0">Search a platform to see live rates.</p>}
+                  {filtered.map((s) => (
+                    <button
+                      key={String(s.service)}
+                      type="button"
+                      className={`growth-svc-row ${pick?.service === s.service ? 'active' : ''}`}
+                      onClick={() => selectSvc(s)}
+                    >
+                      <div className="min-w-0 text-start">
+                        <div className="fw-semibold text-truncate">{s.name}</div>
+                        <div className="small text-muted">
+                          {s.category || 'Service'} · min {String(s.min)}
+                          {s.refill ? ' · refill' : ''}
+                        </div>
+                      </div>
+                      <div className="text-end flex-shrink-0 small">
+                        {s.sample_price_ngn ? formatMoney(s.sample_price_ngn) : s.price_per_1000_ngn ? `${formatMoney(s.price_per_1000_ngn)}/1k` : 'Rate'}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </Card.Body>
+            </Card>
+          </Col>
+
+          {pick && (
+            <Col xs={12} lg={6}>
+              <Card className="rs-card rs-card-static growth-order-card sticky-lg-top">
+                <Card.Body>
+                  <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                      <div className="small text-muted">Selected</div>
+                      <div className="fw-bold">{pick.name}</div>
+                    </div>
+                    <Button size="sm" variant="outline-secondary" onClick={() => setPick(null)}>
+                      Change
+                    </Button>
+                  </div>
+                  <Form onSubmit={order}>
+                    <Form.Group className="mb-3">
+                      <Form.Label className="fw-semibold">Link / username</Form.Label>
+                      <Form.Control
+                        value={link}
+                        onChange={(e) => setLink(e.target.value)}
+                        placeholder="https://… or @handle"
+                        required
+                        size="lg"
+                        className="bills-input"
+                      />
+                    </Form.Group>
+                    <Form.Group className="mb-3">
+                      <Form.Label className="fw-semibold">Quantity</Form.Label>
+                      <Form.Control
+                        type="number"
+                        value={qty}
+                        onChange={(e) => onQty(e.target.value)}
+                        min={Number(pick.min) || 1}
+                        max={Number(pick.max) || undefined}
+                        size="lg"
+                        className="bills-input"
+                        required
+                      />
+                      <Form.Text className="text-muted">
+                        Min {String(pick.min)}
+                        {pick.max ? ` · max ${String(pick.max)}` : ''}
+                      </Form.Text>
+                    </Form.Group>
+                    <div className="bills-summary mb-3">
+                      <div>
+                        <span className="text-muted small">You pay</span>
+                        <div className="fs-4 fw-bold text-primary">{formatMoney(price)}</div>
+                      </div>
+                      <div className="text-end">
+                        <span className="text-muted small">Wallet</span>
+                        <div className="fw-semibold">{formatMoney(bal)}</div>
+                      </div>
+                    </div>
+                    <Button type="submit" size="lg" className="w-100" disabled={busy || !link.trim() || price <= 0 || price > bal}>
+                      {busy ? (
+                        <>
+                          <Spinner size="sm" className="me-2" /> Ordering…
+                        </>
+                      ) : (
+                        <>Pay {formatMoney(price)} from wallet</>
+                      )}
+                    </Button>
+                    {price > bal && <p className="small text-danger mt-2 mb-0">Insufficient balance</p>}
+                  </Form>
                 </Card.Body>
               </Card>
-            )
-          })}
+            </Col>
+          )}
+        </Row>
+      )}
+
+      {view === 'orders' && (
+        <div className="growth-orders">
+          {orders.length === 0 ? (
+            <Card className="rs-card rs-card-static">
+              <Card.Body className="text-center text-muted py-4">No growth orders yet</Card.Body>
+            </Card>
+          ) : (
+            orders.map((o) => {
+              const proofs = (Array.isArray(o.proofs) ? o.proofs : []) as { key?: string; value?: string }[]
+              return (
+                <Card key={String(o.id)} className="rs-card rs-card-static mb-2">
+                  <Card.Body className="py-3">
+                    <div className="d-flex flex-column flex-md-row justify-content-between gap-2">
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-truncate">{String(o.service_name || o.service_id)}</div>
+                        <div className="small text-muted text-truncate">{String(o.link)}</div>
+                        <div className="small mt-1">
+                          x{String(o.quantity)} · {formatMoney(o.user_paid_ngn || 0)} ·{' '}
+                          <Badge bg={o.status === 'completed' ? 'success' : o.status === 'failed' || o.status === 'canceled' ? 'secondary' : 'primary'}>
+                            {String(o.status)}
+                          </Badge>
+                          {o.owlet_status || o.network_status ? (
+                            <span className="text-muted"> · {String(o.network_status || o.owlet_status)}</span>
+                          ) : null}
+                        </div>
+                        {proofs.length > 0 && (
+                          <ul className="small mb-0 mt-1">
+                            {proofs.slice(0, 4).map((p, i) => (
+                              <li key={i}>
+                                {p.key ? `${p.key}: ` : ''}
+                                {typeof p.value === 'string' && String(p.value).startsWith('http') ? (
+                                  <a href={String(p.value)} target="_blank" rel="noreferrer">
+                                    proof
+                                  </a>
+                                ) : (
+                                  String(p.value)
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      <div className="d-flex flex-wrap gap-1 align-items-start">
+                        <Button size="sm" variant="outline-secondary" onClick={() => void refreshStatus(String(o.id))}>
+                          Status
+                        </Button>
+                        {o.status === 'completed' || o.status === 'partial' ? (
+                          <Button size="sm" variant="outline-primary" onClick={() => void refillOrder(String(o.id))}>
+                            Refill
+                          </Button>
+                        ) : null}
+                        {o.status === 'processing' || o.status === 'pending' ? (
+                          <Button size="sm" variant="outline-danger" onClick={() => void cancelOrder(String(o.id))}>
+                            Cancel
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </Card.Body>
+                </Card>
+              )
+            })
+          )}
         </div>
       )}
     </div>
