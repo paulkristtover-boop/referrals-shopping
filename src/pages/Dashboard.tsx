@@ -166,8 +166,11 @@ export default function Dashboard() {
         <PageHeader
           title={personalGreeting({ username: profile?.username, full_name: profile?.full_name })}
           lead={greetingSubtitle({ username: profile?.username, full_name: profile?.full_name })}
-        />
-                My Ads
+          actions={
+            <div className="d-flex flex-wrap gap-2">
+              <Link to="/promote" className="btn btn-primary btn-sm">
+                <i className="bi bi-bag-plus me-1" />
+                Buy
               </Link>
               <Link to="/earn" className="btn btn-outline-primary btn-sm">
                 <i className="bi bi-cash-coin me-1" />
@@ -176,8 +179,6 @@ export default function Dashboard() {
             </div>
           }
         />
-        <p className="text-muted small mb-0">
-        </p>
       </div>
 
       <FirstSessionGuide />
