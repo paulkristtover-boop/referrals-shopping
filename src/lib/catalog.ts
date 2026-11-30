@@ -385,23 +385,23 @@ export const REAL_PEOPLE_CATALOG: CatalogPack[] = [
 ]
 
 export const SUPPLIER_CATALOG: CatalogPack[] = [
-  { name: 'Supplier · Instagram Follows', platform: 'instagram', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'instagram follow' },
-  { name: 'Supplier · Instagram Likes', platform: 'instagram', service_kind: 'like', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'instagram like' },
-  { name: 'Supplier · Instagram Views', platform: 'instagram', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'instagram view' },
-  { name: 'Supplier · TikTok Follows', platform: 'tiktok', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'tiktok follow' },
-  { name: 'Supplier · TikTok Likes', platform: 'tiktok', service_kind: 'like', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'tiktok like' },
-  { name: 'Supplier · TikTok Views', platform: 'tiktok', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'tiktok view' },
-  { name: 'Supplier · YouTube Subscribes', platform: 'youtube', service_kind: 'subscribe', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'youtube subscriber' },
-  { name: 'Supplier · YouTube Views', platform: 'youtube', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'youtube view' },
-  { name: 'Supplier · Telegram Joins', platform: 'telegram', service_kind: 'join', order_category: 'community', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'telegram' },
-  { name: 'Supplier · Facebook Follows', platform: 'facebook', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'facebook' },
-  { name: 'Supplier · X Follows', platform: 'x', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'twitter follow' },
-  { name: 'Supplier · Snapchat Follows', platform: 'snapchat', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'snapchat' },
-  { name: 'Supplier · Threads Follows', platform: 'threads', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'threads' },
-  { name: 'Supplier · LinkedIn Follows', platform: 'linkedin', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'linkedin' },
-  { name: 'Supplier · Spotify Views', platform: 'spotify', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'spotify' },
-  { name: 'Supplier · Audiomack Views', platform: 'audiomack', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'audiomack' },
-  { name: 'Supplier · Discord Joins', platform: 'discord', service_kind: 'join', order_category: 'community', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live Owlet rate + markup', growthQuery: 'discord' },
+  { name: 'Supplier · Instagram Follows', platform: 'instagram', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'instagram follow' },
+  { name: 'Supplier · Instagram Likes', platform: 'instagram', service_kind: 'like', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'instagram like' },
+  { name: 'Supplier · Instagram Views', platform: 'instagram', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'instagram view' },
+  { name: 'Supplier · TikTok Follows', platform: 'tiktok', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'tiktok follow' },
+  { name: 'Supplier · TikTok Likes', platform: 'tiktok', service_kind: 'like', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'tiktok like' },
+  { name: 'Supplier · TikTok Views', platform: 'tiktok', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'tiktok view' },
+  { name: 'Supplier · YouTube Subscribes', platform: 'youtube', service_kind: 'subscribe', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'youtube subscriber' },
+  { name: 'Supplier · YouTube Views', platform: 'youtube', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'youtube view' },
+  { name: 'Supplier · Telegram Joins', platform: 'telegram', service_kind: 'join', order_category: 'community', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'telegram' },
+  { name: 'Supplier · Facebook Follows', platform: 'facebook', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'facebook' },
+  { name: 'Supplier · X Follows', platform: 'x', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'twitter follow' },
+  { name: 'Supplier · Snapchat Follows', platform: 'snapchat', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'snapchat' },
+  { name: 'Supplier · Threads Follows', platform: 'threads', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'threads' },
+  { name: 'Supplier · LinkedIn Follows', platform: 'linkedin', service_kind: 'follow', order_category: 'engagement', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'linkedin' },
+  { name: 'Supplier · Spotify Views', platform: 'spotify', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'spotify' },
+  { name: 'Supplier · Audiomack Views', platform: 'audiomack', service_kind: 'view', order_category: 'content', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'audiomack' },
+  { name: 'Supplier · Discord Joins', platform: 'discord', service_kind: 'join', order_category: 'community', quantity: 100, priceNgn: 0, unit: 'units', category: 'regular', delivery: 'supplier', blurb: 'Live network rate + platform fee', growthQuery: 'discord' },
 ]
 
 export function packsFor(
@@ -424,12 +424,12 @@ export function packsFor(
 
 export const CATALOG_COMPARE = {
   real: 'People on this app do the job and upload proof. You pay ₦; they earn ₦.',
-  supplier: 'Outside network (Owlet). Faster list, live price on Growth. Not the same as Earn users.',
+  supplier: 'Partner delivery network. Faster list, live price on Growth. Not the same as Earn users.',
 }
 
 export const HOW_IT_WORKS = [
-  { step: '1', title: 'Choose class', body: 'Real people (this app) or Supplier / non-real (Owlet).' },
+  { step: '1', title: 'Choose class', body: 'Real people (this app) or Supplier / non-real .' },
   { step: '2', title: 'Pick what you need', body: 'Category → platform → action → package size.' },
   { step: '3', title: 'Pay in ₦', body: 'Card / bank / USSD (or wallet for supplier).' },
-  { step: '4', title: 'Delivery', body: 'Real: Earn users + proof. Supplier: Owlet status / proofs.' },
+  { step: '4', title: 'Delivery', body: 'Real: Earn users + proof. Supplier: network status / proofs.' },
 ]

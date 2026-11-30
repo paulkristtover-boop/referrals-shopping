@@ -737,7 +737,7 @@ export default function Promote() {
     <>
       <PageHeader title="Buy" lead="Class → category → platform → action → size · ₦" />
       <p className="text-muted mb-3">
-        Pick classification: Real people or Supplier / non-real. No deposit product.
+        Choose Real people or Supplier / non-real. There is no deposit product.
         <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ (Flutterwave default). Crypto optional.
         Confirm earner proofs under <strong>Proofs</strong>. Prices are ₦ as shown. <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a>.
       </p>
@@ -880,15 +880,15 @@ export default function Promote() {
               )}
               {deliveryClass === 'supplier' && (
                 <p className="small text-muted mb-0">
-                  Supplier packs open <Link to="/growth">Growth</Link> at live Owlet prices (wallet). Same Ads space — different classification.
+                  Supplier packages open <Link to="/growth">Growth</Link> at live network prices (wallet). Same Buy screen; different classification.
                 </p>
               )}
             </Form.Group>
 
             {deliveryClass === 'supplier' ? (
               <Alert variant="secondary" className="small">
-                You chose <strong>Supplier / non-real</strong>. Tap a package above to open Growth at live rates.
-                Switch to <strong>Real people</strong> to create an Earn campaign.
+                You chose <strong>Supplier / non-real</strong>. Tap a package above to open Growth at live network rates.
+                Switch to <strong>Real people</strong> to create an order for Earn users.
               </Alert>
             ) : (
             <>

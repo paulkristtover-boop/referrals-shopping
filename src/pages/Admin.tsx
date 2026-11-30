@@ -1131,8 +1131,8 @@ export default function Admin() {
           {tab === 'settings' && (
             <>
             <p className="mb-3">
-              <Link to="/admin/owlet" className="btn btn-sm btn-outline-primary">Owlet API lab</Link>
-              <span className="small text-muted ms-2">Optional SMM / SABI growth test</span>
+              <Link to="/admin/owlet" className="btn btn-sm btn-outline-primary">Network API lab</Link>
+              <span className="small text-muted ms-2">Optional SMM / verified delivery growth test</span>
             </p>
               <h5 className="fw-bold mb-2">Platform settings</h5>
               <p className="small text-muted mb-3">

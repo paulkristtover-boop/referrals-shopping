@@ -42,12 +42,12 @@ export default function Guide() {
           <Card className="rs-card rs-card-static border-success h-100">
             <Card.Body>
               <h3 className="h6 fw-bold text-success">{DELIVERY_LABEL.real}</h3>
-              <p className="small mb-2">Jobs done by people logged into <strong>this</strong> app.</p>
+              <p className="small mb-2">Jobs done by people who use <strong>this</strong> app.</p>
               <ul className="small mb-0">
                 <li>They open your link or social page</li>
                 <li>They upload a screenshot</li>
                 <li>You / admin approve fair proofs</li>
-                <li>Slower than bots · higher trust</li>
+                <li>Slower than bots, higher trust</li>
               </ul>
             </Card.Body>
           </Card>
@@ -56,12 +56,12 @@ export default function Guide() {
           <Card className="rs-card rs-card-static border-secondary h-100">
             <Card.Body>
               <h3 className="h6 fw-bold">{DELIVERY_LABEL.supplier}</h3>
-              <p className="small mb-2">Outside network (Owlet). Same Buy screen, different class.</p>
+              <p className="small mb-2">Partner delivery network. Same Buy screen, different class.</p>
               <ul className="small mb-0">
                 <li>Live rates at checkout</li>
                 <li>Paid from wallet on Growth</li>
                 <li>Not the same people as Earn</li>
-                <li>Use when you want speed / volume</li>
+                <li>Use when you want speed or volume</li>
               </ul>
             </Card.Body>
           </Card>
@@ -79,7 +79,7 @@ export default function Guide() {
       </ul>
       <p className="small text-muted mb-4">
         Platforms include website links, Instagram, TikTok, YouTube, Telegram, WhatsApp, Facebook, X, Threads, LinkedIn, apps,
-        Audiomack, Spotify, Discord, and more. Each has actions like follow, like, view, join, install, comment…
+        Audiomack, Spotify, Discord, and more. Each one supports actions such as follow, like, view, join, install, and comment.
       </p>
 
       <h2 className="h5 fw-bold mb-3">Earn (get paid)</h2>
@@ -104,7 +104,7 @@ export default function Guide() {
         <li>Budgets and balances are in <strong>₦</strong></li>
         <li>Buy (real people): Flutterwave card / bank / USSD (crypto optional)</li>
         <li>Supplier orders: pay from wallet after funding</li>
-        <li>No investment product · no guaranteed profit · not a bank</li>
+        <li>Not an investment product, not guaranteed profit, and not a bank.</li>
       </ul>
 
       <p className="small text-muted">

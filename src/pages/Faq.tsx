@@ -10,15 +10,15 @@ const ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'What is “Real people” vs “Supplier / non-real”?',
-    a: 'Real people = users on this app (Earn). Supplier = outside network (Owlet) with live prices. Same Buy screen — pick the class first so you know who delivers.',
+    a: 'Real people = users on this app (Earn). Supplier = our partner delivery network with live prices. Use the same Buy screen; pick the class first so you know who delivers.',
   },
   {
     q: 'Is there a signup + deposit package?',
-    a: 'No. We only sell clear actions (signups, follows, joins, installs, etc.). Deposit-style products were removed to keep orders simple and fair.',
+    a: 'No. We only sell clear actions (signups, follows, joins, installs, etc.). Deposit-style products were removed so orders stay simple and fair.',
   },
   {
     q: 'How do I buy?',
-    a: 'Open Buy → choose Real or Supplier → category → platform → action → package → pay. Real orders go live on Earn after payment and a quick review.',
+    a: 'Open Buy → choose Real or Supplier → category → platform → action → package → pay. Real-people orders go live on Earn after payment and a quick review.',
   },
   {
     q: 'How do I earn?',

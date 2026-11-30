@@ -18,7 +18,7 @@ async function owletCall(body: Record<string, unknown>) {
   return j
 }
 
-export default function AdminOwlet() {
+export default function AdminNetwork() {
   const { profile } = useAuth() as { profile: { role?: string } | null }
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -54,9 +54,9 @@ export default function AdminOwlet() {
 
   return (
     <div className="page-enter">
-      <h1 className="h4 fw-bold">Owlet API lab</h1>
+      <h1 className="h4 fw-bold">Network API lab</h1>
       <p className="small text-muted">
-        Test reseller growth (SMM + SABI). Key stays on server (<code>OWLET_API_KEY</code>). Core product stays CPA referrals — this is optional inventory.
+        Test reseller growth (partner catalog). Key stays on server (<code>OWLET_API_KEY</code>). Core product stays CPA referrals — this is optional inventory.
       </p>
       {err && <Alert variant="danger">{err}</Alert>}
 
@@ -72,7 +72,7 @@ export default function AdminOwlet() {
               })
             }
           >
-            {busy ? <Spinner size="sm" /> : 'Check Owlet balance'}
+            {busy ? <Spinner size="sm" /> : 'Check network balance'}
           </Button>
           {balance !== null && <strong className="ms-2">Balance: {balance}</strong>}
         </Card.Body>
@@ -127,7 +127,7 @@ export default function AdminOwlet() {
 
       <Card className="rs-card rs-card-static mb-3">
         <Card.Body>
-          <h2 className="h6 fw-bold">Test order (uses Owlet wallet)</h2>
+          <h2 className="h6 fw-bold">Test order (uses network wallet)</h2>
           <Form.Group className="mb-2">
             <Form.Label className="small">Service ID</Form.Label>
             <Form.Control size="sm" value={serviceId} onChange={(e) => setServiceId(e.target.value)} />

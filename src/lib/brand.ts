@@ -2,9 +2,9 @@
 
 export const BRAND = 'Referrals Shopping'
 export const BRAND_SHORT = 'RS'
-export const BRAND_TAGLINE = 'Nigeria’s referral marketplace'
-export const BRAND_SUB = 'Promote · Earn · Deliver — powered by smart automation'
-export const BRAND_AI = 'Web experience assisted by AI'
+export const BRAND_TAGLINE = "Nigeria's real-people delivery marketplace"
+export const BRAND_SUB = 'Buy delivery · Earn from jobs · Get paid in ₦'
+export const BRAND_AI = ''
 export const LOCALE = 'en-NG'
 export const CURRENCY_NOTE = 'All amounts in Nigerian Naira (₦)'
 

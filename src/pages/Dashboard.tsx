@@ -164,7 +164,7 @@ export default function Dashboard() {
       <div className="dash-hero home-hero mb-3">
         <PageHeader
           title="Home"
-          lead="Your balance, jobs, and orders in one place"
+          lead="Your balance, jobs, and orders in one place."
           actions={
             <div className="d-flex flex-wrap gap-2">
               <Link to="/promote" className="btn btn-primary btn-sm">
