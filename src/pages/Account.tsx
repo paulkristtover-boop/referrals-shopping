@@ -7,6 +7,7 @@ import { formatMoney } from '../lib/money'
 import { NAME_COOLDOWN_MS } from '../lib/pageGuides'
 import { BRAND } from '../lib/brand'
 import PageHeader from '../components/PageHeader'
+import { personalGreeting, greetingSubtitle } from '../lib/greeting'
 
 const USERNAME_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -208,11 +209,9 @@ export default function Account() {
   return (
     <div className="page-enter account-page fx-account">
       <PageHeader
-        title="Account"
-        lead="Profile, balance, bills, withdraw"
-        actions={
-          <Button size="sm" variant="outline-primary" className="fx-btn-ghost" onClick={() => window.dispatchEvent(new Event('rs-replay-guide'))}>
-            <i className="bi bi-question-circle me-1" />
+        title={personalGreeting({ username: profile?.username, full_name: profile?.full_name })}
+        lead={greetingSubtitle()}
+      />
             Guide
           </Button>
         }

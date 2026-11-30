@@ -10,6 +10,7 @@ import { ListFilters, ListPagination, paginate } from '../components/ListControl
 import { BRAND } from '../lib/brand'
 import { formatMoney } from '../lib/money'
 import PageHeader from '../components/PageHeader'
+import { personalGreeting, greetingSubtitle } from '../lib/greeting'
 import { adStatusLabel, adStatusVariant, adStatusHint } from '../lib/adStatus'
 
 function errMsg(e: unknown): string {
@@ -163,12 +164,9 @@ export default function Dashboard() {
     <div className="page-enter dash-ads-page">
       <div className="dash-hero home-hero mb-3">
         <PageHeader
-          title="Home"
-          lead="Your balance, jobs, and orders in one place."
-          actions={
-            <div className="d-flex flex-wrap gap-2">
-              <Link to="/promote" className="btn btn-primary btn-sm">
-                <i className="bi bi-megaphone me-1" />
+          title={personalGreeting({ username: profile?.username, full_name: profile?.full_name })}
+          lead={greetingSubtitle({ username: profile?.username, full_name: profile?.full_name })}
+        />
                 My Ads
               </Link>
               <Link to="/earn" className="btn btn-outline-primary btn-sm">
@@ -179,7 +177,6 @@ export default function Dashboard() {
           }
         />
         <p className="text-muted small mb-0">
-          Hi{profile?.username ? ` @${profile.username}` : profile?.full_name ? `, ${profile.full_name}` : ''} — pay a small budget, get approval, earners deliver signups or deposits.
         </p>
       </div>
 

@@ -7,6 +7,7 @@ import type { Task } from '../lib/types'
 import { BRAND } from '../lib/brand'
 import { formatMoney } from '../lib/money'
 import PageHeader from '../components/PageHeader'
+import { timeGreeting } from '../lib/greeting'
 
 type TaskRow = Task & { campaigns?: { title: string; target_url: string; status: string; user_id?: string } }
 
@@ -158,7 +159,7 @@ export default function Earn() {
 
   return (
     <div className="page-enter">
-      <PageHeader title="Earn" lead="Only Real-people orders · pick job → proof → get ₦" />
+      <PageHeader title={`${timeGreeting()} · Earn`}` lead="Only Real-people orders · pick job → proof → get ₦" />
       <p className="text-muted mb-3">
         You supply the actions that fill Promote orders. Open a task link, wait the timer, upload a clear screenshot.
         Poster or admin reviews proof → wallet credit. You cannot earn on your own adverts.

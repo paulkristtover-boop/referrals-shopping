@@ -4,6 +4,7 @@ import Logo from '../components/Logo'
 import { useAuth } from '../contexts/AuthContext'
 import { BRAND, BRAND_TAGLINE, BRAND_SUB, BRAND_AI, TG, IG, IG_HANDLE, CURRENCY_NOTE } from '../lib/brand'
 import { formatMoney } from '../lib/money'
+import { timeGreeting, seasonNote, personalGreeting } from '../lib/greeting'
 import { REAL_PEOPLE_CATALOG, PLATFORM_LABEL, HOW_IT_WORKS } from '../lib/catalog'
 import { REGULAR_PACKAGES, INVESTMENT_PACKAGES, FREE_STARTER_REFS, perReferralNgn } from '../lib/pricing'
 import { FloatBlobs, Reveal, Stagger } from '../components/Animated'
@@ -53,6 +54,12 @@ export default function Home() {
               <span className="ng-ai-badge">₦ Naira · NG</span>
             </div>
             <p className="small opacity-90 mb-2">{BRAND_TAGLINE}</p>
+        <p className="text-muted mb-1 greeting-line">
+          {user
+            ? personalGreeting({ username: profile?.username, full_name: profile?.full_name })
+            : timeGreeting()}
+          {seasonNote() ? ` · ${seasonNote()}` : ''}
+        </p>
         <h1 className="display-5 fw-bold mb-2">Promote links. Earners complete the tasks.</h1>
         <p className="lead mb-3 opacity-90">
           {BRAND_SUB} ₦ wallet · Real people or Supplier · proof-based jobs
