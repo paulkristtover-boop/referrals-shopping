@@ -43,6 +43,54 @@ export default async function handler(req, res) {
     body = body || {}
     const action = String(body.action || '').toLowerCase()
 
+
+    // —— category list (Owlet-style structure, our markup metadata) ——
+    if (action === 'categories') {
+      const r = await owletRequest({ action: 'services' })
+      if (!Array.isArray(r.data)) return res.status(400).json({ error: 'Bad services response', detail: r.data })
+      const counts = {}
+      for (const s of r.data) {
+        const c = String(s.category || 'Other').trim() || 'Other'
+        if (!counts[c]) counts[c] = { category: c, count: 0, sample: s.name }
+        counts[c].count++
+      }
+      const categories = Object.values(counts).sort((a, b) => b.count - a.count)
+      return res.status(200).json({ count: categories.length, categories, source: 'network' })
+    }
+
+    if (action === 'mirror_real') {
+      // Suggest Real-people packs from live network categories (structure only + our pricing hints)
+      const r = await owletRequest({ action: 'services' })
+      if (!Array.isArray(r.data)) return res.status(400).json({ error: 'Bad services response', detail: r.data })
+      const markup = markupPercent()
+      const byKey = new Map()
+      for (const s of r.data) {
+        const cat = String(s.category || '')
+        const name = String(s.name || '')
+        const key = cat || name
+        if (!key) continue
+        if (byKey.has(key)) continue
+        const rate = Number(s.rate)
+        const min = Number(s.min) || 100
+        byKey.set(key, {
+          network_category: cat,
+          network_name: name,
+          network_service: s.service,
+          network_min: s.min,
+          network_max: s.max,
+          network_rate: rate,
+          network_sample_price_ngn: sellPriceNgn(rate, min, markup),
+          // Real people should price higher — ops multiplies in UI catalog
+          suggested_real_multiplier: 3,
+          suggested_real_price_ngn: Math.ceil(sellPriceNgn(rate, min, markup) * 3),
+          delivery: 'real',
+          note: 'Clone structure into Real catalog; delivery is Earn proofs, not network.',
+        })
+      }
+      const suggestions = Array.from(byKey.values()).slice(0, Math.min(Number(body.limit) || 100, 300))
+      return res.status(200).json({ count: suggestions.length, suggestions })
+    }
+
     // —— catalog (public logged-in, marked up) ——
     if (action === 'services') {
       const r = await owletRequest({ action: 'services' })

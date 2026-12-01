@@ -55,6 +55,7 @@ export default function Growth() {
   const [busy, setBusy] = useState(false)
   const [orders, setOrders] = useState<Record<string, unknown>[]>([])
   const [view, setView] = useState<'shop' | 'orders'>('shop')
+  const [categories, setCategories] = useState<{ category: string; count: number }[]>([])
 
   const bal = Number(profile?.balance || 0)
 
@@ -72,6 +73,19 @@ export default function Growth() {
   useEffect(() => {
     void loadOrders()
   }, [loadOrders])
+
+  useEffect(() => {
+    if (!user) return
+    void (async () => {
+      try {
+        const j = await api({ action: 'categories' })
+        setCategories((j.categories || []).slice(0, 24))
+      } catch {
+        /* optional */
+      }
+    })()
+  }, [user?.id])
+
 
   useEffect(() => {
     const qq = params.get('q')
@@ -261,7 +275,10 @@ export default function Growth() {
                     </Button>
                   </div>
                   <div className="quick-amt-row mt-2">
-                    {QUICK_Q.map((k) => (
+                    {(categories.length
+                      ? categories.map((c) => c.category)
+                      : QUICK_Q
+                    ).map((k) => (
                       <button
                         key={k}
                         type="button"
