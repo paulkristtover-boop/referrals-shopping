@@ -617,55 +617,169 @@ export default function Admin() {
         <div className="admin-panel">
           {tab === 'overview' && (
             <>
-            <Row className="g-2 mb-3">
-              <Col xs={4}>
-                <button type="button" className="admin-queue-card w-100" onClick={() => setTab('campaigns')}>
-                  <span className="admin-queue-n">{pendingC}</span>
-                  <span className="admin-queue-l">Ads</span>
-                </button>
-              </Col>
-              <Col xs={4}>
-                <button type="button" className="admin-queue-card w-100" onClick={() => setTab('submissions')}>
-                  <span className="admin-queue-n">{pendingS}</span>
-                  <span className="admin-queue-l">Proofs</span>
-                </button>
-              </Col>
-              <Col xs={4}>
-                <button type="button" className="admin-queue-card w-100" onClick={() => setTab('withdrawals')}>
-                  <span className="admin-queue-n">{pendingW}</span>
-                  <span className="admin-queue-l">Payouts</span>
-                </button>
-              </Col>
-            </Row>
+            <div className="admin-analytics mb-3">
+              <div className="admin-analytics-head">
+                <div>
+                  <h2 className="h6 fw-bold mb-0">Analytics</h2>
+                  <p className="small text-muted mb-0">Live snapshot from loaded portal data</p>
+                </div>
+                <Button size="sm" variant="outline-secondary" onClick={() => void load()}>
+                  Refresh
+                </Button>
+              </div>
 
-            <Card className="rs-card rs-card-static mb-3">
-              <Card.Body className="py-3">
-                <div className="fw-semibold mb-2">Pulse</div>
-                <ul className="small mb-0 admin-pulse-list">
-                  <li>Live ads <strong>{activeAds}</strong></li>
-                  <li>Delivery <strong>{deliveredRefs.toLocaleString()}</strong> / {orderedRefs.toLocaleString()} ({deliveryRate}%)</li>
-                  <li>Paid volume <strong>{formatMoney(paidAdVolume)}</strong></li>
-                  <li>Proofs OK <strong>{proofsApproved}</strong> · paid out <strong>{withdrawalsPaid}</strong></li>
-                </ul>
-              </Card.Body>
-            </Card>
+              <Row className="g-2 mb-3">
+                <Col xs={6} md={3}>
+                  <div className="admin-metric">
+                    <span className="admin-metric-label">Queue</span>
+                    <span className="admin-metric-value">{pendingC + pendingS + pendingW}</span>
+                    <span className="admin-metric-sub">Ads {pendingC} · Proofs {pendingS} · Payouts {pendingW}</span>
+                  </div>
+                </Col>
+                <Col xs={6} md={3}>
+                  <div className="admin-metric">
+                    <span className="admin-metric-label">Live ads</span>
+                    <span className="admin-metric-value">{activeAds}</span>
+                    <span className="admin-metric-sub">Approved &amp; running</span>
+                  </div>
+                </Col>
+                <Col xs={6} md={3}>
+                  <div className="admin-metric">
+                    <span className="admin-metric-label">Paid volume</span>
+                    <span className="admin-metric-value text-truncate d-block">{formatMoney(paidAdVolume)}</span>
+                    <span className="admin-metric-sub">Ad budgets collected</span>
+                  </div>
+                </Col>
+                <Col xs={6} md={3}>
+                  <div className="admin-metric">
+                    <span className="admin-metric-label">Delivery</span>
+                    <span className="admin-metric-value">{deliveryRate}%</span>
+                    <span className="admin-metric-sub">{deliveredRefs.toLocaleString()} / {orderedRefs.toLocaleString()}</span>
+                  </div>
+                </Col>
+              </Row>
 
-            <Card className="rs-card rs-card-static mb-3">
-              <Card.Body className="py-3">
-                <div className="fw-semibold mb-2">Checklist</div>
-                <ul className="admin-check-list">
-                  <li><i className="bi bi-credit-card" /><span>Flutterwave live · real payments only</span></li>
-                  <li><i className="bi bi-link-45deg" /><span>Reject bad / illegal links</span></li>
-                  <li><i className="bi bi-people" /><span>Fair proofs · no self-tasks</span></li>
-                  <li><i className="bi bi-bank" /><span>Verified banks only</span></li>
-                  <li><i className="bi bi-shield-check" /><span><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></span></li>
-                </ul>
-              </Card.Body>
-            </Card>
+              <Row className="g-2 mb-3">
+                <Col xs={6} md={3}>
+                  <button type="button" className="admin-queue-card w-100" onClick={() => setTab('campaigns')}>
+                    <span className="admin-queue-n">{pendingC}</span>
+                    <span className="admin-queue-l">Ads to review</span>
+                  </button>
+                </Col>
+                <Col xs={6} md={3}>
+                  <button type="button" className="admin-queue-card w-100" onClick={() => setTab('submissions')}>
+                    <span className="admin-queue-n">{pendingS}</span>
+                    <span className="admin-queue-l">Proofs</span>
+                  </button>
+                </Col>
+                <Col xs={6} md={3}>
+                  <button type="button" className="admin-queue-card w-100" onClick={() => setTab('withdrawals')}>
+                    <span className="admin-queue-n">{pendingW}</span>
+                    <span className="admin-queue-l">Payouts</span>
+                  </button>
+                </Col>
+                <Col xs={6} md={3}>
+                  <div className="admin-queue-card w-100" style={{ cursor: 'default' }}>
+                    <span className="admin-queue-n">{users.length}</span>
+                    <span className="admin-queue-l">Accounts loaded</span>
+                  </div>
+                </Col>
+              </Row>
+
+              <Row className="g-3 mb-3">
+                <Col md={7}>
+                  <Card className="rs-card rs-card-static h-100">
+                    <Card.Body>
+                      <div className="fw-semibold mb-2">Delivery funnel</div>
+                      <div className="admin-bar-chart" role="img" aria-label="Delivery funnel bars">
+                        {[
+                          { label: 'Ordered', value: orderedRefs, max: Math.max(orderedRefs, 1) },
+                          { label: 'Delivered', value: deliveredRefs, max: Math.max(orderedRefs, 1) },
+                          { label: 'Proofs OK', value: proofsApproved, max: Math.max(proofsApproved + pendingS, 1) },
+                          { label: 'Payouts done', value: withdrawalsPaid, max: Math.max(withdrawalsPaid + pendingW, 1) },
+                        ].map((row) => (
+                          <div key={row.label} className="admin-bar-row">
+                            <span className="admin-bar-label">{row.label}</span>
+                            <div className="admin-bar-track">
+                              <div
+                                className="admin-bar-fill"
+                                style={{ width: `${Math.min(100, Math.round((Number(row.value) / Number(row.max)) * 100))}%` }}
+                              />
+                            </div>
+                            <span className="admin-bar-n">{Number(row.value).toLocaleString()}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="small text-muted mt-2">
+                        Fill rate <strong>{deliveryRate}%</strong> · target ops: keep queues near zero
+                      </div>
+                    </Card.Body>
+                  </Card>
+                </Col>
+                <Col md={5}>
+                  <Card className="rs-card rs-card-static h-100">
+                    <Card.Body>
+                      <div className="fw-semibold mb-2">Status mix (ads)</div>
+                      <ul className="admin-status-mix small mb-0">
+                        {(() => {
+                          const counts: Record<string, number> = {}
+                          campaigns.forEach((c) => {
+                            const s = String(c.status || 'unknown')
+                            counts[s] = (counts[s] || 0) + 1
+                          })
+                          const entries = Object.entries(counts).sort((a, b) => b[1] - a[1])
+                          if (!entries.length) return <li className="text-muted">No campaigns loaded</li>
+                          const total = entries.reduce((s, [, n]) => s + n, 0) || 1
+                          return entries.map(([s, n]) => (
+                            <li key={s}>
+                              <span className="admin-mix-label">{s}</span>
+                              <span className="admin-mix-bar">
+                                <span style={{ width: `${Math.round((n / total) * 100)}%` }} />
+                              </span>
+                              <span className="admin-mix-n">{n}</span>
+                            </li>
+                          ))
+                        })()}
+                      </ul>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              </Row>
+
+              <Row className="g-3">
+                <Col md={6}>
+                  <Card className="rs-card rs-card-static">
+                    <Card.Body className="py-3">
+                      <div className="fw-semibold mb-2">Pulse</div>
+                      <ul className="small mb-0 admin-pulse-list">
+                        <li>Live ads <strong>{activeAds}</strong></li>
+                        <li>Delivery <strong>{deliveredRefs.toLocaleString()}</strong> / {orderedRefs.toLocaleString()} ({deliveryRate}%)</li>
+                        <li>Paid volume <strong>{formatMoney(paidAdVolume)}</strong></li>
+                        <li>Proofs OK <strong>{proofsApproved}</strong> · paid out <strong>{withdrawalsPaid}</strong></li>
+                      </ul>
+                    </Card.Body>
+                  </Card>
+                </Col>
+                <Col md={6}>
+                  <Card className="rs-card rs-card-static">
+                    <Card.Body className="py-3">
+                      <div className="fw-semibold mb-2">Checklist</div>
+                      <ul className="admin-check-list">
+                        <li><i className="bi bi-credit-card" /><span>Flutterwave live · real payments only</span></li>
+                        <li><i className="bi bi-link-45deg" /><span>Reject bad / illegal links</span></li>
+                        <li><i className="bi bi-people" /><span>Fair proofs · no self-tasks</span></li>
+                        <li><i className="bi bi-bank" /><span>Verified banks only</span></li>
+                        <li><i className="bi bi-shield-check" /><span><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></span></li>
+                      </ul>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              </Row>
+            </div>
             </>
           )}
 
-          {tab === 'campaigns' && (
+{tab === 'campaigns' && (
             <>
             <p className="small text-muted mb-2">Pay first · real delivery · pause abuse</p>
             <ListFilters

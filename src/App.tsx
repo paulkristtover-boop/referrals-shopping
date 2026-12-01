@@ -1,35 +1,51 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Spinner } from 'react-bootstrap'
 import Layout from './components/Layout'
-import Home from './pages/Home'
-import Guide from './pages/Guide'
-import Terms from './pages/Terms'
-import Privacy from './pages/Privacy'
-import Refunds from './pages/Refunds'
-import Legal from './pages/Legal'
-import Faq from './pages/Faq'
-import Codes from './pages/Codes'
-import Support from './pages/Support'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Dashboard from './pages/Dashboard'
-import Promote from './pages/Promote'
-import Earn from './pages/Earn'
-import Wallet from './pages/Wallet'
-import Invite from './pages/Invite'
-import Security from './pages/Security'
-import Account from './pages/Account'
-import Bills from './pages/Bills'
-import Growth from './pages/Growth'
-import PosterProofs from './pages/PosterProofs'
-import History from './pages/History'
-import Receipts from './pages/Receipts'
-import Admin from './pages/Admin'
-import AdminOwlet from './pages/AdminOwlet'
-import AdminSupport from './pages/AdminSupport'
 import { useAuth } from './contexts/AuthContext'
 
-function Private({ children }: { children: React.ReactNode }) {
+/** Lazy page modules — split chunks per route */
+const Home = lazy(() => import('./pages/Home'))
+const Guide = lazy(() => import('./pages/Guide'))
+const Terms = lazy(() => import('./pages/Terms'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Refunds = lazy(() => import('./pages/Refunds'))
+const Legal = lazy(() => import('./pages/Legal'))
+const Faq = lazy(() => import('./pages/Faq'))
+const Codes = lazy(() => import('./pages/Codes'))
+const Support = lazy(() => import('./pages/Support'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Promote = lazy(() => import('./pages/Promote'))
+const Earn = lazy(() => import('./pages/Earn'))
+const Wallet = lazy(() => import('./pages/Wallet'))
+const Invite = lazy(() => import('./pages/Invite'))
+const Security = lazy(() => import('./pages/Security'))
+const Account = lazy(() => import('./pages/Account'))
+const Bills = lazy(() => import('./pages/Bills'))
+const Growth = lazy(() => import('./pages/Growth'))
+const PosterProofs = lazy(() => import('./pages/PosterProofs'))
+const History = lazy(() => import('./pages/History'))
+const Receipts = lazy(() => import('./pages/Receipts'))
+const Admin = lazy(() => import('./pages/Admin'))
+const AdminOwlet = lazy(() => import('./pages/AdminOwlet'))
+const AdminSupport = lazy(() => import('./pages/AdminSupport'))
+
+function PageFallback() {
+  return (
+    <div className="portal-page-fallback text-center py-5">
+      <Spinner animation="border" variant="primary" />
+      <div className="small text-muted mt-2">Loading module…</div>
+    </div>
+  )
+}
+
+function L({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<PageFallback />}>{children}</Suspense>
+}
+
+function Private({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   if (loading)
     return (
@@ -41,7 +57,7 @@ function Private({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-function UserOnly({ children }: { children: React.ReactNode }) {
+function UserOnly({ children }: { children: ReactNode }) {
   const { profile, loading } = useAuth()
   if (loading)
     return (
@@ -53,7 +69,7 @@ function UserOnly({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-function AdminOnly({ children }: { children: React.ReactNode }) {
+function AdminOnly({ children }: { children: ReactNode }) {
   const { profile, loading } = useAuth()
   if (loading)
     return (
@@ -69,23 +85,33 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Home />} />
-        <Route path="guide" element={<Guide />} />
-        <Route path="faq" element={<Faq />} />
-        <Route path="codes" element={<Codes />} />
-        <Route path="support" element={<Support />} />
-        <Route path="terms" element={<Terms />} />
-        <Route path="privacy" element={<Privacy />} />
-        <Route path="refunds" element={<Refunds />} />
-        <Route path="legal" element={<Legal />} />
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
+        <Route
+          index
+          element={
+            <L>
+              <Home />
+            </L>
+          }
+        />
+        <Route path="guide" element={<L><Guide /></L>} />
+        <Route path="faq" element={<L><Faq /></L>} />
+        <Route path="codes" element={<L><Codes /></L>} />
+        <Route path="support" element={<L><Support /></L>} />
+        <Route path="terms" element={<L><Terms /></L>} />
+        <Route path="privacy" element={<L><Privacy /></L>} />
+        <Route path="refunds" element={<L><Refunds /></L>} />
+        <Route path="legal" element={<L><Legal /></L>} />
+        <Route path="login" element={<L><Login /></L>} />
+        <Route path="register" element={<L><Register /></L>} />
+
         <Route
           path="dashboard"
           element={
             <Private>
               <UserOnly>
-                <Dashboard />
+                <L>
+                  <Dashboard />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -95,7 +121,9 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <Promote />
+                <L>
+                  <Promote />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -105,7 +133,9 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <Earn />
+                <L>
+                  <Earn />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -115,17 +145,9 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <Wallet />
-              </UserOnly>
-            </Private>
-          }
-        />
-        <Route
-          path="growth"
-          element={
-            <Private>
-              <UserOnly>
-                <Growth />
+                <L>
+                  <Wallet />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -135,7 +157,21 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <Bills />
+                <L>
+                  <Bills />
+                </L>
+              </UserOnly>
+            </Private>
+          }
+        />
+        <Route
+          path="growth"
+          element={
+            <Private>
+              <UserOnly>
+                <L>
+                  <Growth />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -145,7 +181,9 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <Invite />
+                <L>
+                  <Invite />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -155,7 +193,9 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <Receipts />
+                <L>
+                  <Receipts />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -165,7 +205,9 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <History />
+                <L>
+                  <History />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -175,7 +217,9 @@ export default function App() {
           element={
             <Private>
               <UserOnly>
-                <PosterProofs />
+                <L>
+                  <PosterProofs />
+                </L>
               </UserOnly>
             </Private>
           }
@@ -184,7 +228,9 @@ export default function App() {
           path="security"
           element={
             <Private>
-              <Security />
+              <L>
+                <Security />
+              </L>
             </Private>
           }
         />
@@ -192,7 +238,9 @@ export default function App() {
           path="account"
           element={
             <Private>
-              <Account />
+              <L>
+                <Account />
+              </L>
             </Private>
           }
         />
@@ -201,7 +249,9 @@ export default function App() {
           element={
             <Private>
               <AdminOnly>
-                <AdminOwlet />
+                <L>
+                  <AdminOwlet />
+                </L>
               </AdminOnly>
             </Private>
           }
@@ -211,7 +261,9 @@ export default function App() {
           element={
             <Private>
               <AdminOnly>
-                <Admin />
+                <L>
+                  <Admin />
+                </L>
               </AdminOnly>
             </Private>
           }
@@ -221,7 +273,9 @@ export default function App() {
           element={
             <Private>
               <AdminOnly>
-                <AdminSupport />
+                <L>
+                  <AdminSupport />
+                </L>
               </AdminOnly>
             </Private>
           }

@@ -3520,3 +3520,85 @@ body {
 .portal-footer a:hover {
   color: var(--rs-primary);
 }
+
+/* Admin analytics */
+.admin-analytics-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.admin-metric {
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius);
+  background: var(--rs-surface);
+  padding: 0.75rem 0.85rem;
+  min-height: 5.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.admin-metric-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+}
+.admin-metric-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.admin-metric-sub {
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color);
+}
+.admin-bar-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 3rem;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+.admin-bar-label { font-size: 0.75rem; color: var(--bs-secondary-color); }
+.admin-bar-track {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rs-border) 80%, transparent);
+  overflow: hidden;
+}
+.admin-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--rs-primary);
+}
+.admin-bar-n { font-size: 0.75rem; font-weight: 600; text-align: right; }
+.admin-status-mix { list-style: none; padding: 0; margin: 0; }
+.admin-status-mix li {
+  display: grid;
+  grid-template-columns: 7rem 1fr 2rem;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+.admin-mix-label {
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-mix-bar {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rs-border) 80%, transparent);
+  overflow: hidden;
+}
+.admin-mix-bar > span {
+  display: block;
+  height: 100%;
+  background: color-mix(in srgb, var(--rs-primary) 75%, #22c55e);
+}
+.admin-mix-n { font-size: 0.75rem; font-weight: 600; text-align: right; }
+.portal-page-fallback { min-height: 40vh; }
