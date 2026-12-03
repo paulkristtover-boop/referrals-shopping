@@ -7,10 +7,8 @@ import ShareOrder from '../components/ShareOrder'
 import { useAuth } from '../contexts/AuthContext'
 import { deposits as envDeposits, loadDeposits, supabase, supabaseConfigured } from '../lib/supabase'
 import { formatMoney } from '../lib/money'
-import PackagePicker from '../components/PackagePicker'
 import {
   type RefCategory,
-  REGULAR_PACKAGES,
   MIN_ORDER_NGN,
   FREE_STARTER_REFS,
   priceForReferrals,
@@ -855,6 +853,9 @@ export default function Promote() {
                         setReferralCount(pack.quantity)
                         setTitle(pack.name)
                         if (!description.trim()) setDescription(pack.blurb)
+                        requestAnimationFrame(() => {
+                          document.getElementById('buy-order-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        })
                       }}
                     >
                       <div className="pkg-tile-refs">{pack.quantity}</div>
@@ -868,19 +869,26 @@ export default function Promote() {
                   )
                 })}
               </div>
-              {deliveryClass === 'real' && (
-                <PackagePicker
-                  category="regular"
-                  packages={REGULAR_PACKAGES}
-                  selectedRefs={referralCount}
-                  onSelect={setReferralCount}
-                  freeUsed={freeUsed}
-                  showFree={platformFilter === 'all' || platformFilter === 'web'}
-                />
+              {deliveryClass === 'real' && (platformFilter === 'all' || platformFilter === 'web') && (
+                <div className="d-flex flex-wrap gap-2 align-items-center mt-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={isFree ? 'success' : 'outline-success'}
+                    disabled={freeUsed}
+                    onClick={() => {
+                      setReferralCount(FREE_STARTER_REFS)
+                      if (!title.trim()) setTitle(`Free trial · ${FREE_STARTER_REFS} signups`)
+                    }}
+                  >
+                    {freeUsed ? 'Free trial used' : `Free trial · ${FREE_STARTER_REFS} results`}
+                  </Button>
+                  <span className="small text-muted">One package choice is enough — fill title & link below</span>
+                </div>
               )}
               {deliveryClass === 'supplier' && (
                 <p className="small text-muted mb-0">
-                  Supplier packages open <Link to="/growth">Growth</Link> at live network prices (wallet). Same Buy screen; different classification.
+                  Supplier packages open <Link to="/growth">Growth</Link> at live network prices (wallet).
                 </p>
               )}
             </Form.Group>
@@ -892,8 +900,8 @@ export default function Promote() {
               </Alert>
             ) : (
             <>
-            {/* Glance summary */}
-            <div className="order-glance" role="status">
+            {/* Order details — right after package */}
+            <div id="buy-order-details" className="order-glance" role="status">
               <div className="order-glance-item">
                 <span>Results</span>
                 <strong>{referralCount.toLocaleString()}</strong>
