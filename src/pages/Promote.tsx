@@ -299,6 +299,7 @@ export default function Promote() {
   const [packageId, setPackageId] = useState('')
   const [refCategory] = useState<RefCategory>('regular')
   const [referralCount, setReferralCount] = useState(20)
+  const [catalogPriceNgn, setCatalogPriceNgn] = useState<number | null>(null)
   const [platformFilter, setPlatformFilter] = useState<Platform | 'all'>('all')
   const [deliveryClass, setDeliveryClass] = useState<DeliveryClass>('real')
   const [orderCategory, setOrderCategory] = useState<OrderCategory | 'all'>('all')
@@ -415,7 +416,10 @@ export default function Promote() {
 
   const quotePrice = priceForReferrals(referralCount, refCategory)
   const isFree = isFreeStarter(referralCount, refCategory)
-  const effectivePrice = isFree ? 0 : Math.max(MIN_ORDER_NGN, quotePrice)
+  // Catalog tile price wins over legacy tier table (fixes ₦16,100 tile vs ₦15,000 checkout)
+  const effectivePrice = isFree
+    ? 0
+    : Math.max(MIN_ORDER_NGN, catalogPriceNgn != null && catalogPriceNgn > 0 ? catalogPriceNgn : quotePrice)
 
   // Keep packageId in sync when tiers change
   // (applied in effects below)
@@ -851,6 +855,7 @@ export default function Promote() {
                       className={`pkg-tile ${referralCount === pack.quantity && title === pack.name ? 'pkg-tile-active' : ''}`}
                       onClick={() => {
                         setReferralCount(pack.quantity)
+                        setCatalogPriceNgn(Number(pack.priceNgn) || 0)
                         setTitle(pack.name)
                         if (!description.trim()) setDescription(pack.blurb)
                         requestAnimationFrame(() => {
@@ -878,6 +883,7 @@ export default function Promote() {
                     disabled={freeUsed}
                     onClick={() => {
                       setReferralCount(FREE_STARTER_REFS)
+                      setCatalogPriceNgn(0)
                       if (!title.trim()) setTitle(`Free trial · ${FREE_STARTER_REFS} signups`)
                     }}
                   >
