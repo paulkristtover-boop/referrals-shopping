@@ -3602,3 +3602,15 @@ body {
 }
 .admin-mix-n { font-size: 0.75rem; font-weight: 600; text-align: right; }
 .portal-page-fallback { min-height: 40vh; }
+
+/* Buy: compact package grid after platform filter */
+.buy-pkg-grid-compact {
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius);
+}
+.buy-pkg-grid-compact .pkg-tile {
+  min-height: 0;
+}

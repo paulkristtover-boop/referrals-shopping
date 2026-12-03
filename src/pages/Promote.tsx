@@ -19,7 +19,7 @@ import {
   categoryHint,
   economicsHint,
 } from '../lib/pricing'
-import { PLATFORM_LABEL, PLATFORM_LIST, ORDER_CATEGORY_LABEL, SERVICE_LABEL, packsFor, CATALOG_COMPARE, type Platform, type DeliveryClass, type OrderCategory, type ServiceKind } from '../lib/catalog'
+import { PLATFORM_LABEL, PLATFORM_LIST, SERVICE_LABEL, packsFor, type Platform, type DeliveryClass, type ServiceKind } from '../lib/catalog'
 import type { Campaign, Package } from '../lib/types'
 import EmptyState from '../components/EmptyState'
 import { useToast } from '../contexts/ToastContext'
@@ -300,10 +300,11 @@ export default function Promote() {
   const [refCategory] = useState<RefCategory>('regular')
   const [referralCount, setReferralCount] = useState(20)
   const [catalogPriceNgn, setCatalogPriceNgn] = useState<number | null>(null)
-  const [platformFilter, setPlatformFilter] = useState<Platform | 'all'>('all')
+  const [platformFilter, setPlatformFilter] = useState<Platform | 'all'>('instagram')
   const [deliveryClass, setDeliveryClass] = useState<DeliveryClass>('real')
-  const [orderCategory, setOrderCategory] = useState<OrderCategory | 'all'>('all')
-  const [actionFilter, setActionFilter] = useState<ServiceKind | 'all'>('all')
+  const [actionFilter, setActionFilter] = useState<ServiceKind | 'all'>('follow')
+  const [pkgSearch, setPkgSearch] = useState('')
+  const [priceBand, setPriceBand] = useState<'any' | 'lt1k' | '1_5k' | '5_20k' | '20kplus'>('any')
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [description, setDescription] = useState('')
@@ -737,12 +738,8 @@ export default function Promote() {
 
   return (
     <>
-      <PageHeader title="Buy" lead="Class → category → platform → action → size · ₦" />
-      <p className="text-muted mb-3">
-        Choose Real people or Supplier / non-real. There is no deposit product.
-        <strong>Regular</strong> = signup only. <strong>Investment</strong> = signup + deposit. Minimum paid order ₦1,500. Budgets in ₦ (Flutterwave default). Crypto optional.
-        Confirm earner proofs under <strong>Proofs</strong>. Prices are ₦ as shown. <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a>.
-      </p>
+      <PageHeader title="Buy" lead="Platform → action → package · ₦" />
+      <p className="text-muted mb-3">Pick platform and action, choose a size, then pay. Real people = Earn proofs. Supplier = Growth network.</p>
       {!freeUsed && packages.some((x) => Number(x.price_usd) === 0) && (
         <Alert variant="info" className="py-2">
           <i className="bi bi-gift me-1" /> Free trial available — 5 signup results, once per account (signup ads only).
@@ -766,9 +763,9 @@ export default function Promote() {
           <h5 className="fw-bold">New order</h5>
           <p className="small text-muted mb-3">Setup → pay → review → live on Earn</p>
           <Form onSubmit={create}>
-                        <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">1. Classification</Form.Label>
-              <div className="d-flex flex-wrap gap-2 mb-2">
+            <Form.Group className="mb-3">
+              <Form.Label className="fw-semibold">1. Who delivers</Form.Label>
+              <div className="d-flex flex-wrap gap-2 mb-1">
                 <Button
                   type="button"
                   size="sm"
@@ -786,95 +783,174 @@ export default function Promote() {
                   Supplier / non-real
                 </Button>
               </div>
-              <Form.Text className="text-muted d-block">
-                {deliveryClass === 'real' ? CATALOG_COMPARE.real : CATALOG_COMPARE.supplier}
+              <Form.Text className="text-muted">
+                {deliveryClass === 'real' ? 'Earn users on this app · proof required' : 'Partner network · live rates on Growth'}
               </Form.Text>
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">2. Order category</Form.Label>
-              <div className="d-flex flex-wrap gap-1">
-                <Button type="button" size="sm" variant={orderCategory === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setOrderCategory('all')}>All</Button>
-                {(Object.keys(ORDER_CATEGORY_LABEL) as OrderCategory[]).map((oc) => (
-                  <Button key={oc} type="button" size="sm" variant={orderCategory === oc ? 'primary' : 'outline-secondary'} onClick={() => setOrderCategory(oc)}>
-                    {ORDER_CATEGORY_LABEL[oc]}
-                  </Button>
-                ))}
-              </div>
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">3. Platform</Form.Label>
-              <div className="d-flex flex-wrap gap-1 catalog-chip-row">
-                <Button type="button" size="sm" variant={platformFilter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setPlatformFilter('all')}>All</Button>
+              <Form.Label className="fw-semibold">2. Platform</Form.Label>
+              <Form.Select
+                value={platformFilter === 'all' ? 'instagram' : platformFilter}
+                onChange={(e) => {
+                  setPlatformFilter(e.target.value as Platform)
+                  setCatalogPriceNgn(null)
+                }}
+                className="mb-0"
+              >
                 {PLATFORM_LIST.map((pl) => (
-                  <Button key={pl} type="button" size="sm" variant={platformFilter === pl ? 'primary' : 'outline-secondary'} onClick={() => setPlatformFilter(pl)}>
+                  <option key={pl} value={pl}>
                     {PLATFORM_LABEL[pl]}
-                  </Button>
+                  </option>
                 ))}
-              </div>
+              </Form.Select>
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">4. Action</Form.Label>
-              <div className="d-flex flex-wrap gap-1 catalog-chip-row">
-                <Button type="button" size="sm" variant={actionFilter === 'all' ? 'primary' : 'outline-secondary'} onClick={() => setActionFilter('all')}>All</Button>
-                {(['referral_signup', 'follow', 'like', 'view', 'join', 'install', 'comment', 'share', 'save', 'subscribe', 'repost', 'story', 'review', 'vote', 'download'] as ServiceKind[]).map((sk) => (
-                  <Button key={sk} type="button" size="sm" variant={actionFilter === sk ? 'primary' : 'outline-secondary'} onClick={() => setActionFilter(sk)}>
+              <Form.Label className="fw-semibold">3. Action</Form.Label>
+              <Form.Select
+                value={actionFilter === 'all' ? '' : actionFilter}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setActionFilter((v || 'all') as ServiceKind | 'all')
+                  setCatalogPriceNgn(null)
+                }}
+              >
+                <option value="all">All actions</option>
+                {(Object.keys(SERVICE_LABEL) as ServiceKind[]).map((sk) => (
+                  <option key={sk} value={sk}>
                     {SERVICE_LABEL[sk]}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label className="fw-semibold">4. Budget filter</Form.Label>
+              <div className="d-flex flex-wrap gap-1">
+                {(
+                  [
+                    ['any', 'Any ₦'],
+                    ['lt1k', 'Under ₦1,000'],
+                    ['1_5k', '₦1k – ₦5k'],
+                    ['5_20k', '₦5k – ₦20k'],
+                    ['20kplus', '₦20k+'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <Button
+                    key={id}
+                    type="button"
+                    size="sm"
+                    variant={priceBand === id ? 'primary' : 'outline-secondary'}
+                    onClick={() => setPriceBand(id)}
+                  >
+                    {label}
                   </Button>
                 ))}
               </div>
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label className="fw-semibold">5. Package</Form.Label>
-              <div className="package-picker-grid mb-2">
-                {packsFor(deliveryClass, platformFilter, orderCategory, actionFilter).map((pack) => {
-                  if (pack.delivery === 'supplier') {
+              <Form.Label className="fw-semibold">5. Search packages</Form.Label>
+              <Form.Control
+                value={pkgSearch}
+                onChange={(e) => setPkgSearch(e.target.value)}
+                placeholder="e.g. follow, likes, channel…"
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label className="fw-semibold">
+                6. Package
+                <span className="text-muted fw-normal ms-2 small">
+                  {(() => {
+                    const list = packsFor(
+                      deliveryClass,
+                      platformFilter === 'all' ? 'instagram' : platformFilter,
+                      'all',
+                      actionFilter,
+                    ).filter((pack) => {
+                      const q = pkgSearch.trim().toLowerCase()
+                      if (q) {
+                        const hay = `${pack.name} ${pack.unit} ${pack.blurb || ''}`.toLowerCase()
+                        if (!hay.includes(q)) return false
+                      }
+                      const price = Number(pack.priceNgn) || 0
+                      if (priceBand === 'lt1k' && !(price < 1000)) return false
+                      if (priceBand === '1_5k' && !(price >= 1000 && price <= 5000)) return false
+                      if (priceBand === '5_20k' && !(price > 5000 && price <= 20000)) return false
+                      if (priceBand === '20kplus' && !(price > 20000)) return false
+                      return true
+                    })
+                    return `${list.length} option${list.length === 1 ? '' : 's'}`
+                  })()}
+                </span>
+              </Form.Label>
+              <div className="package-picker-grid mb-2 buy-pkg-grid-compact">
+                {packsFor(
+                  deliveryClass,
+                  platformFilter === 'all' ? 'instagram' : platformFilter,
+                  'all',
+                  actionFilter,
+                )
+                  .filter((pack) => {
+                    const q = pkgSearch.trim().toLowerCase()
+                    if (q) {
+                      const hay = `${pack.name} ${pack.unit} ${pack.blurb || ''}`.toLowerCase()
+                      if (!hay.includes(q)) return false
+                    }
+                    const price = Number(pack.priceNgn) || 0
+                    if (priceBand === 'lt1k' && !(price < 1000)) return false
+                    if (priceBand === '1_5k' && !(price >= 1000 && price <= 5000)) return false
+                    if (priceBand === '5_20k' && !(price > 5000 && price <= 20000)) return false
+                    if (priceBand === '20kplus' && !(price > 20000)) return false
+                    return true
+                  })
+                  .map((pack) => {
+                    if (pack.delivery === 'supplier') {
+                      return (
+                        <Link
+                          key={pack.name}
+                          to={`/growth?q=${encodeURIComponent(pack.growthQuery || pack.name)}`}
+                          className="pkg-tile text-decoration-none"
+                        >
+                          <div className="pkg-tile-refs">{pack.quantity}</div>
+                          <div className="pkg-tile-label">{pack.unit}</div>
+                          <div className="pkg-tile-price">Live rate</div>
+                          <div className="pkg-tile-unit">
+                            <span className="badge text-bg-secondary me-1">Supplier</span>
+                            {PLATFORM_LABEL[pack.platform]}
+                          </div>
+                        </Link>
+                      )
+                    }
                     return (
-                      <Link
+                      <button
+                        type="button"
                         key={pack.name}
-                        to={`/growth?q=${encodeURIComponent(pack.growthQuery || pack.name)}`}
-                        className="pkg-tile text-decoration-none"
+                        className={`pkg-tile ${referralCount === pack.quantity && title === pack.name ? 'pkg-tile-active' : ''}`}
+                        onClick={() => {
+                          setReferralCount(pack.quantity)
+                          setCatalogPriceNgn(Number(pack.priceNgn) || 0)
+                          setTitle(pack.name)
+                          if (!description.trim()) setDescription(pack.blurb)
+                          requestAnimationFrame(() => {
+                            document.getElementById('buy-order-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                          })
+                        }}
                       >
                         <div className="pkg-tile-refs">{pack.quantity}</div>
                         <div className="pkg-tile-label">{pack.unit}</div>
-                        <div className="pkg-tile-price">Live rate</div>
+                        <div className="pkg-tile-price">{formatMoney(pack.priceNgn)}</div>
                         <div className="pkg-tile-unit">
-                          <span className="badge text-bg-secondary me-1">Supplier</span>
-                          {PLATFORM_LABEL[pack.platform]}
+                          <span className="badge text-bg-success me-1">Real</span>
+                          {SERVICE_LABEL[pack.service_kind]}
                         </div>
-                      </Link>
+                      </button>
                     )
-                  }
-                  return (
-                    <button
-                      type="button"
-                      key={pack.name}
-                      className={`pkg-tile ${referralCount === pack.quantity && title === pack.name ? 'pkg-tile-active' : ''}`}
-                      onClick={() => {
-                        setReferralCount(pack.quantity)
-                        setCatalogPriceNgn(Number(pack.priceNgn) || 0)
-                        setTitle(pack.name)
-                        if (!description.trim()) setDescription(pack.blurb)
-                        requestAnimationFrame(() => {
-                          document.getElementById('buy-order-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                        })
-                      }}
-                    >
-                      <div className="pkg-tile-refs">{pack.quantity}</div>
-                      <div className="pkg-tile-label">{pack.unit}</div>
-                      <div className="pkg-tile-price">{formatMoney(pack.priceNgn)}</div>
-                      <div className="pkg-tile-unit">
-                        <span className="badge text-bg-success me-1">Real</span>
-                        {PLATFORM_LABEL[pack.platform]} · {SERVICE_LABEL[pack.service_kind]}
-                      </div>
-                    </button>
-                  )
-                })}
+                  })}
               </div>
-              {deliveryClass === 'real' && (platformFilter === 'all' || platformFilter === 'web') && (
+              {deliveryClass === 'real' && (platformFilter === 'web' || platformFilter === 'all') && (
                 <div className="d-flex flex-wrap gap-2 align-items-center mt-2">
                   <Button
                     type="button"
@@ -889,12 +965,11 @@ export default function Promote() {
                   >
                     {freeUsed ? 'Free trial used' : `Free trial · ${FREE_STARTER_REFS} results`}
                   </Button>
-                  <span className="small text-muted">One package choice is enough — fill title & link below</span>
                 </div>
               )}
               {deliveryClass === 'supplier' && (
                 <p className="small text-muted mb-0">
-                  Supplier packages open <Link to="/growth">Growth</Link> at live network prices (wallet).
+                  Supplier opens <Link to="/growth">Growth</Link> at live network rates.
                 </p>
               )}
             </Form.Group>
