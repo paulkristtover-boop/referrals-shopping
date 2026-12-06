@@ -3614,3 +3614,65 @@ body {
 .buy-pkg-grid-compact .pkg-tile {
   min-height: 0;
 }
+
+/* Compliance / a11y */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10000;
+  padding: 0.5rem 1rem;
+  background: var(--rs-primary, #0d6efd);
+  color: #fff !important;
+  font-weight: 600;
+}
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+.cookie-consent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1080;
+  padding: 0.75rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: color-mix(in srgb, var(--rs-surface, #fff) 94%, transparent);
+  border-top: 1px solid var(--rs-border, #dee2e6);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.08);
+}
+.cookie-consent-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.cookie-consent-text {
+  flex: 1 1 240px;
+  font-size: 0.85rem;
+  margin: 0;
+  color: inherit;
+}
+.cookie-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+/* Prefer visible focus for keyboard nav */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--rs-primary, #0d6efd);
+  outline-offset: 2px;
+}
+/* Contrast: muted text slightly stronger */
+.text-muted {
+  opacity: 0.92;
+}

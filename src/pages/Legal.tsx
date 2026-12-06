@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Card, Row, Col } from 'react-bootstrap'
-import { BRAND } from '../lib/brand'
+import { Card, Row, Col, ListGroup } from 'react-bootstrap'
+import { BRAND, BUSINESS, CURRENCY_NOTE } from '../lib/brand'
+import PageHeader from '../components/PageHeader'
 
 const links = [
-  { to: '/terms', title: 'Terms of Service', desc: 'Marketplace rules, payments, liability' },
-  { to: '/privacy', title: 'Privacy Policy', desc: 'Data we process and why' },
+  { to: '/terms', title: 'Terms of service', desc: 'Rules, payments, liability' },
+  { to: '/privacy', title: 'Privacy policy', desc: 'Data we process and why' },
+  { to: '/cookies', title: 'Cookie policy', desc: 'Essential vs optional storage' },
   { to: '/refunds', title: 'Refund policy', desc: 'When reviews and refunds apply' },
-  { to: '/guide', title: 'How it works', desc: 'Promote + Earn model' },
+  { to: '/guide', title: 'How it works', desc: 'Buy + Earn model' },
   { to: '/faq', title: 'FAQ', desc: 'Common questions' },
   { to: '/support', title: 'Support', desc: 'Contact the team' },
 ]
@@ -14,13 +16,31 @@ const links = [
 export default function Legal() {
   return (
     <div className="page-enter legal-page">
-      <div className="legal-hero">
-        <h1 className="fw-bold mb-1">Legal & compliance</h1>
-        <p className="text-muted mb-0">
-          {BRAND} operates as a transparent referral marketplace. Read these documents before paying or earning.
-        </p>
-      </div>
-      <Row className="g-3">
+      <PageHeader
+        title="Legal & compliance"
+        lead={`${BRAND} aims to be clear on price, data, and proofs. Read these before paying or earning.`}
+      />
+
+      <Card className="rs-card rs-card-static mb-3">
+        <Card.Body>
+          <h2 className="h6 fw-bold">Business details</h2>
+          <ListGroup variant="flush" className="small">
+            <ListGroup.Item className="px-0">Trade name: {BUSINESS.tradeName}</ListGroup.Item>
+            <ListGroup.Item className="px-0">Region: {BUSINESS.region}</ListGroup.Item>
+            <ListGroup.Item className="px-0">{CURRENCY_NOTE}</ListGroup.Item>
+            <ListGroup.Item className="px-0">Minimum age: {BUSINESS.minAge}+</ListGroup.Item>
+            <ListGroup.Item className="px-0">
+              Support: <Link to="/support">in-app Support</Link>
+            </ListGroup.Item>
+          </ListGroup>
+          <p className="small text-muted mb-0 mt-2">
+            Package prices are shown in ₦ before you pay. No hidden add-on fees at checkout beyond what the summary lists
+            (including any published tax if enabled). Free trial is clearly labelled and once per account.
+          </p>
+        </Card.Body>
+      </Card>
+
+      <Row className="g-3 mb-3">
         {links.map((l) => (
           <Col md={6} key={l.to}>
             <Card className="rs-card h-100">
@@ -34,9 +54,19 @@ export default function Legal() {
           </Col>
         ))}
       </Row>
-      <p className="small text-muted mt-4 mb-0">
-        Prices are in ₦. Competitor claims elsewhere may differ; we publish package prices and delivery model on this site only.
-      </p>
+
+      <Card className="rs-card rs-card-static">
+        <Card.Body className="small">
+          <h2 className="h6 fw-bold">Commitments</h2>
+          <ul className="mb-0">
+            <li>No fake reviews or fabricated social proof on this site</li>
+            <li>No “sure win” or guaranteed outcome claims on free codes</li>
+            <li>Real people vs supplier/non-real are labelled separately</li>
+            <li>You can request account data deletion from Account or Support</li>
+            <li>Marketing messages include a way to stop updates (Support / unsubscribe request)</li>
+          </ul>
+        </Card.Body>
+      </Card>
     </div>
   )
 }

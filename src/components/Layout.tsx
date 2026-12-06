@@ -10,6 +10,7 @@ import OfflineNotice from './OfflineNotice'
 import SlowConnection from './SlowConnection'
 import PageCoach from './PageCoach'
 import NotificationBell from './NotificationBell'
+import CookieConsent from './CookieConsent'
 
 import { TG, IG, IG_HANDLE, BRAND, BRAND_AI, BRAND_TAGLINE, CURRENCY_NOTE } from '../lib/brand'
 
@@ -219,6 +220,7 @@ export default function Layout() {
             <Link to="/terms">Terms</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/refunds">Refunds</Link>
+            <Link to="/cookies">Cookies</Link>
             <Link to="/guide">Guide</Link>
             <Link to="/faq">FAQ</Link>
             <Link to="/support">Support</Link>

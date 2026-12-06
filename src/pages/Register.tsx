@@ -174,7 +174,7 @@ export default function Register() {
                 type="checkbox"
                 label={
                   <>
-                    I agree to the <Link to="/terms">Terms of Service</Link> and <Link to="/privacy">Privacy Policy</Link>
+                    I agree to the <Link to="/terms">Terms</Link>, <Link to="/privacy">Privacy</Link>, and <Link to="/refunds">Refunds</Link> policies
                   </>
                 }
                 checked={terms}

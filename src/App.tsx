@@ -11,6 +11,7 @@ const Terms = lazy(() => import('./pages/Terms'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Refunds = lazy(() => import('./pages/Refunds'))
 const Legal = lazy(() => import('./pages/Legal'))
+const Cookies = lazy(() => import('./pages/Cookies'))
 const Faq = lazy(() => import('./pages/Faq'))
 const Codes = lazy(() => import('./pages/Codes'))
 const Support = lazy(() => import('./pages/Support'))
@@ -101,6 +102,7 @@ export default function App() {
         <Route path="privacy" element={<L><Privacy /></L>} />
         <Route path="refunds" element={<L><Refunds /></L>} />
         <Route path="legal" element={<L><Legal /></L>} />
+        <Route path="cookies" element={<L><Cookies /></L>} />
         <Route path="login" element={<L><Login /></L>} />
         <Route path="register" element={<L><Register /></L>} />
 

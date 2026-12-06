@@ -558,6 +558,26 @@ export default function Account() {
         </ListGroup>
       </Card>
 
+
+      <Card className="rs-card rs-card-static mb-4">
+        <Card.Body>
+          <h2 className="h5 fw-bold mb-2">
+            <i className="bi bi-trash me-2 text-danger" />
+            Data & account deletion
+          </h2>
+          <p className="text-muted small mb-3">
+            Request deletion of your personal data. Payment and fraud records may be kept as required by law.
+            Open Support with subject “Data deletion” or tap below.
+          </p>
+          <Button as={Link} to="/support?topic=data-deletion" variant="outline-danger" size="sm">
+            Request data deletion
+          </Button>
+          <p className="small text-muted mt-2 mb-0">
+            <Link to="/privacy">Privacy policy</Link> · <Link to="/cookies">Cookies</Link>
+          </p>
+        </Card.Body>
+      </Card>
+
       <Card className="rs-card rs-card-static fx-panel fx-danger mb-4">
         <Card.Body>
           <h2 className="h5 fw-bold text-danger mb-2">

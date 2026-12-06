@@ -32,3 +32,16 @@ export const MSPORT_AFFILIATE_URL =
   'https://www.msport.com/ng'
 export const MSPORT_CODES_DISCLAIMER =
   'Booking codes load selections only. They are not fixed games, sure tips, or guaranteed wins. 18+ only. Bet responsibly.'
+
+
+/** Operator details shown on Legal / cookies / invoices */
+export const BUSINESS = {
+  legalName: 'Referrals Shopping',
+  tradeName: 'Referrals Shopping',
+  region: 'Nigeria',
+  supportEmail: 'support@referrals-shopping.app',
+  supportPath: '/support',
+  currency: 'NGN',
+  minAge: 18,
+  dataRetentionNote: 'Account and order records kept as needed for payments, fraud prevention, and legal duties.',
+} as const

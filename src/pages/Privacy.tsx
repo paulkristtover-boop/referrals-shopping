@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Card } from 'react-bootstrap'
-import { BRAND } from '../lib/brand'
+import { BRAND, BUSINESS } from '../lib/brand'
 
 const UPDATED = '14 November 2026'
 
@@ -70,6 +70,34 @@ export default function Privacy() {
       <p className="small text-muted">
         <Link to="/terms">Terms</Link> · <Link to="/refunds">Refunds</Link>
       </p>
+
+      <Card className="rs-card rs-card-static mb-3">
+        <Card.Body>
+          <h5 className="fw-bold">Data minimisation</h5>
+          <p className="text-muted mb-0">
+            We collect what is needed to run accounts, orders, proofs, payouts, and security. Optional fields stay optional.
+          </p>
+        </Card.Body>
+      </Card>
+      <Card className="rs-card rs-card-static mb-3">
+        <Card.Body>
+          <h5 className="fw-bold">Third-party services</h5>
+          <p className="text-muted mb-0">
+            Auth and database (Supabase), payments (e.g. Flutterwave), hosting (e.g. Vercel), and optional partner delivery
+            networks process data only to provide those features. Review their policies for processor terms.
+          </p>
+        </Card.Body>
+      </Card>
+      <Card className="rs-card rs-card-static mb-3">
+        <Card.Body>
+          <h5 className="fw-bold">Data deletion</h5>
+          <p className="text-muted mb-0">
+            Request deletion from <Link to="/account">Account</Link> or <Link to="/support">Support</Link>.
+            We remove or anonymise personal data where we can, except records we must keep for payments, disputes, or law
+            ({BUSINESS.dataRetentionNote}).
+          </p>
+        </Card.Body>
+      </Card>
     </div>
   )
 }

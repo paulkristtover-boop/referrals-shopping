@@ -2,16 +2,28 @@ import { Link } from 'react-router-dom'
 import { Alert, Card } from 'react-bootstrap'
 import { BRAND } from '../lib/brand'
 
+const UPDATED = '6 December 2026'
+
 export default function Refunds() {
   return (
     <div className="page-enter legal-page">
       <h1 className="fw-bold mb-1">Refund policy</h1>
-      <p className="text-muted small mb-4">{BRAND} — transparent rules for paid Promote packages.</p>
+      <p className="text-muted small mb-4">Last updated: {UPDATED}. How {BRAND} handles refund requests.</p>
 
-      <Alert variant="warning" className="small">
+      <Alert variant="light" className="border small">
         Digital marketing and referral delivery depend on human Earn activity. Results vary. This is not a financial return
         guarantee on investment products you promote.
       </Alert>
+
+      <Card className="rs-card rs-card-static mb-3">
+        <Card.Body>
+          <h5 className="fw-bold">Fees</h5>
+          <p className="text-muted mb-0">
+            Order totals show the amount you pay in ₦ before you confirm. We do not add undisclosed checkout fees beyond
+            the summary (and any tax rate published in settings if enabled).
+          </p>
+        </Card.Body>
+      </Card>
 
       <Card className="rs-card rs-card-static mb-3">
         <Card.Body>
@@ -31,7 +43,7 @@ export default function Refunds() {
             <li>Change of mind after delivery has started</li>
             <li>Poor performance of your third-party product (conversion, payouts, site downtime)</li>
             <li>Rejected Earn proofs that did not meet task rules</li>
-            <li>Free Starter allocation</li>
+            <li>Free trial allocation</li>
             <li>Crypto sent with wrong amount/network after your unique window instructions</li>
           </ul>
         </Card.Body>
@@ -48,7 +60,7 @@ export default function Refunds() {
       </Card>
 
       <p className="small text-muted">
-        <Link to="/terms">Terms</Link> · <Link to="/receipts">Receipts</Link>
+        <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/receipts">Receipts</Link>
       </p>
     </div>
   )
